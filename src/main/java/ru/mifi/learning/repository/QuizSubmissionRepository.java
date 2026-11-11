@@ -1,0 +1,35 @@
+package ru.mifi.learning.repository;
+
+import java.util.List;
+import org.springframework.data.jpa.repository.EntityGraph;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+import ru.mifi.learning.entity.QuizSubmission;
+
+public interface QuizSubmissionRepository extends JpaRepository<QuizSubmission, Long> {
+
+  long countByQuizIdAndStudentId(Long quizId, Long studentId);
+
+  @EntityGraph(attributePaths = {"student"})
+  List<QuizSubmission> findByQuizIdOrderByTakenAtDesc(Long quizId);
+
+  @EntityGraph(attributePaths = {"quiz"})
+  List<QuizSubmission> findByStudentIdOrderByTakenAtDesc(Long studentId);
+
+  boolean existsByStudentId(Long studentId);
+
+  boolean existsByQuizId(Long quizId);
+
+  /** Есть ли попытки теста этого модуля; связь модуля с тестом хранится в модуле. */
+  @Query(
+      "select count(qs) > 0 from QuizSubmission qs"
+          + " where qs.quiz.id in (select m.quiz.id from CourseModule m where m.id = :moduleId)")
+  boolean existsByModuleId(@Param("moduleId") Long moduleId);
+
+  /** Попытки тестов любого модуля курса. */
+  @Query(
+      "select count(qs) > 0 from QuizSubmission qs"
+          + " where qs.quiz.id in (select m.quiz.id from CourseModule m where m.course.id = :courseId)")
+  boolean existsByCourseId(@Param("courseId") Long courseId);
+}
