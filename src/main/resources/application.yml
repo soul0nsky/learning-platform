@@ -1,0 +1,29 @@
+spring:
+  application:
+    name: learning-platform
+  profiles:
+    default: dev
+  config:
+    import: optional:file:.env[.properties]
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: ${DDL_AUTO:update}
+
+app:
+  jwt:
+    secret: ${JWT_SECRET:}
+    ttl: PT1H
+  seed:
+    enabled: ${SEED_ENABLED:false}
+    password: ${SEED_PASSWORD:}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
