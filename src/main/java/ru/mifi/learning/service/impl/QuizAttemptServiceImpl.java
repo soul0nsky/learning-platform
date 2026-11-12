@@ -59,38 +59,13 @@ public class QuizAttemptServiceImpl implements QuizAttemptService {
     Quiz quiz = module.getQuiz();
     Long studentId = currentUser.id();
     int attemptNo = nextAttemptNo(quiz, studentId);
-    List<Question> questions = questionRepository.findByQuizIdOrderByPositionAscIdAsc(quizId);
-    if (questions.isEmpty()) {
-      throw new ConflictException("QUIZ_EMPTY", "В тесте " + quizId + " нет вопросов");
-    }
+    List<Question> questions = loadQuestions(quizId);
     Set<AnswerOption> selected = resolveSelected(questions, answers);
     Score score = scoring.score(questions.stream().map(this::toScored).toList(), answers);
-    boolean passed = score.percent() >= quiz.getPassingScorePercent();
-    User student = findOrThrow(userRepository, studentId, "User");
-    QuizSubmission submission =
-        new QuizSubmission(
-            quiz,
-            student,
-            attemptNo,
-            score.score(),
-            score.maxScore(),
-            score.percent(),
-            passed,
-            Instant.now());
-    submission.getSelectedOptions().addAll(selected);
+    QuizSubmission submission = newSubmission(quiz, studentId, attemptNo, score, selected);
     // saveAndFlush: дубль из гонки падает на уникальном ограничении здесь, а не при коммите.
     submissionRepository.saveAndFlush(submission);
-    log.info(
-        "quiz taken submission={} quiz={} student={} attempt={} percent={} passed={}",
-        submission.getId(),
-        quizId,
-        studentId,
-        attemptNo,
-        score.percent(),
-        passed);
-    if (passed) {
-      events.publishEvent(new QuizPassedEvent(submission.getId(), studentId, quizId));
-    }
+    announceResult(submission, quizId, studentId);
     return mapper.toResult(submission);
   }
 
@@ -110,6 +85,45 @@ public class QuizAttemptServiceImpl implements QuizAttemptService {
     findOrThrow(userRepository, studentId, "User");
     return PageResponse.of(
         submissionRepository.findByStudentId(studentId, pageable).map(mapper::toResponse));
+  }
+
+  private List<Question> loadQuestions(Long quizId) {
+    List<Question> questions = questionRepository.findByQuizIdOrderByPositionAscIdAsc(quizId);
+    if (questions.isEmpty()) {
+      throw new ConflictException("QUIZ_EMPTY", "В тесте " + quizId + " нет вопросов");
+    }
+    return questions;
+  }
+
+  private QuizSubmission newSubmission(
+      Quiz quiz, Long studentId, int attemptNo, Score score, Set<AnswerOption> selected) {
+    User student = findOrThrow(userRepository, studentId, "User");
+    QuizSubmission submission =
+        new QuizSubmission(
+            quiz,
+            student,
+            attemptNo,
+            score.score(),
+            score.maxScore(),
+            score.percent(),
+            score.percent() >= quiz.getPassingScorePercent(),
+            Instant.now());
+    submission.getSelectedOptions().addAll(selected);
+    return submission;
+  }
+
+  private void announceResult(QuizSubmission submission, Long quizId, Long studentId) {
+    log.info(
+        "quiz taken submission={} quiz={} student={} attempt={} percent={} passed={}",
+        submission.getId(),
+        quizId,
+        studentId,
+        submission.getAttemptNo(),
+        submission.getPercent(),
+        submission.isPassed());
+    if (submission.isPassed()) {
+      events.publishEvent(new QuizPassedEvent(submission.getId(), studentId, quizId));
+    }
   }
 
   /** Номер новой попытки; лимит проверяется до подсчёта баллов, чтобы не считать зря. */

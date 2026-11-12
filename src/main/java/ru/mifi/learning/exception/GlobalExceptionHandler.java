@@ -1,8 +1,13 @@
 package ru.mifi.learning.exception;
 
+import static ru.mifi.learning.exception.ErrorResponses.body;
+import static ru.mifi.learning.exception.ErrorResponses.lastNode;
+import static ru.mifi.learning.exception.ErrorResponses.path;
+import static ru.mifi.learning.exception.ErrorResponses.unauthorized;
+import static ru.mifi.learning.exception.ErrorResponses.validationFailed;
+
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.ConstraintViolationException;
-import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import lombok.extern.slf4j.Slf4j;
@@ -38,7 +43,7 @@ public class GlobalExceptionHandler {
   @ExceptionHandler(ApiException.class)
   public ResponseEntity<ErrorDto> handleApi(ApiException ex, HttpServletRequest request) {
     log.debug("api exception {}: {}", ex.getCode(), ex.getMessage());
-    return body(ex.getStatus(), ex.getCode(), ex.getMessage(), request, List.of());
+    return body(ex.getStatus(), ex.getCode(), ex.getMessage(), request);
   }
 
   @ExceptionHandler(MethodArgumentNotValidException.class)
@@ -85,8 +90,7 @@ public class GlobalExceptionHandler {
         HttpStatus.BAD_REQUEST,
         "MALFORMED_REQUEST",
         "Тело запроса не удалось прочитать: проверьте JSON и допустимые значения",
-        request,
-        List.of());
+        request);
   }
 
   @ExceptionHandler({
@@ -102,19 +106,13 @@ public class GlobalExceptionHandler {
         HttpStatus.BAD_REQUEST,
         "BAD_PARAMETER",
         "Параметр '" + name + "' отсутствует или имеет неверный формат",
-        request,
-        List.of());
+        request);
   }
 
   @ExceptionHandler(BadCredentialsException.class)
   public ResponseEntity<ErrorDto> handleBadCredentials(
       BadCredentialsException ex, HttpServletRequest request) {
-    return body(
-        HttpStatus.UNAUTHORIZED,
-        "BAD_CREDENTIALS",
-        "Неверный e-mail или пароль",
-        request,
-        List.of());
+    return body(HttpStatus.UNAUTHORIZED, "BAD_CREDENTIALS", "Неверный e-mail или пароль", request);
   }
 
   @ExceptionHandler(AuthenticationException.class)
@@ -130,14 +128,13 @@ public class GlobalExceptionHandler {
     if (authentication == null || trustResolver.isAnonymous(authentication)) {
       return unauthorized(request);
     }
-    return body(
-        HttpStatus.FORBIDDEN, "FORBIDDEN", "Недостаточно прав для операции", request, List.of());
+    return body(HttpStatus.FORBIDDEN, "FORBIDDEN", "Недостаточно прав для операции", request);
   }
 
   @ExceptionHandler(NoResourceFoundException.class)
   public ResponseEntity<ErrorDto> handleNoResource(
       NoResourceFoundException ex, HttpServletRequest request) {
-    return body(HttpStatus.NOT_FOUND, "NOT_FOUND", "Ресурс не найден", request, List.of());
+    return body(HttpStatus.NOT_FOUND, "NOT_FOUND", "Ресурс не найден", request);
   }
 
   @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
@@ -147,8 +144,7 @@ public class GlobalExceptionHandler {
         HttpStatus.METHOD_NOT_ALLOWED,
         "METHOD_NOT_ALLOWED",
         "Метод " + ex.getMethod() + " не поддерживается для этого пути",
-        request,
-        List.of());
+        request);
   }
 
   @ExceptionHandler(DataIntegrityViolationException.class)
@@ -157,11 +153,7 @@ public class GlobalExceptionHandler {
     String code = ConstraintErrorCodes.codeFor(ex);
     log.warn("constraint violation rejected by database: code={} path={}", code, path(request));
     return body(
-        HttpStatus.CONFLICT,
-        code,
-        "Операция нарушает ограничение целостности данных",
-        request,
-        List.of());
+        HttpStatus.CONFLICT, code, "Операция нарушает ограничение целостности данных", request);
   }
 
   @ExceptionHandler(ObjectOptimisticLockingFailureException.class)
@@ -172,52 +164,13 @@ public class GlobalExceptionHandler {
         HttpStatus.CONFLICT,
         "STALE_VERSION",
         "Данные изменены другим пользователем, обновите и повторите",
-        request,
-        List.of());
+        request);
   }
 
   @ExceptionHandler(Exception.class)
   public ResponseEntity<ErrorDto> handleUnexpected(Exception ex, HttpServletRequest request) {
     log.error("unexpected error path={}", path(request), ex);
     return body(
-        HttpStatus.INTERNAL_SERVER_ERROR,
-        "INTERNAL_ERROR",
-        "Внутренняя ошибка сервера",
-        request,
-        List.of());
-  }
-
-  private ResponseEntity<ErrorDto> validationFailed(
-      List<FieldErrorDto> errors, HttpServletRequest request) {
-    return body(
-        HttpStatus.BAD_REQUEST,
-        "VALIDATION_FAILED",
-        "Запрос содержит некорректные данные",
-        request,
-        errors);
-  }
-
-  private ResponseEntity<ErrorDto> unauthorized(HttpServletRequest request) {
-    return body(
-        HttpStatus.UNAUTHORIZED, "UNAUTHORIZED", "Требуется аутентификация", request, List.of());
-  }
-
-  private ResponseEntity<ErrorDto> body(
-      HttpStatus status,
-      String code,
-      String message,
-      HttpServletRequest request,
-      List<FieldErrorDto> fieldErrors) {
-    ErrorDto dto =
-        new ErrorDto(Instant.now(), status.value(), code, message, path(request), fieldErrors);
-    return ResponseEntity.status(status).body(dto);
-  }
-
-  private static String path(HttpServletRequest request) {
-    return request.getRequestURI();
-  }
-
-  private static String lastNode(String propertyPath) {
-    return propertyPath.substring(propertyPath.lastIndexOf('.') + 1);
+        HttpStatus.INTERNAL_SERVER_ERROR, "INTERNAL_ERROR", "Внутренняя ошибка сервера", request);
   }
 }

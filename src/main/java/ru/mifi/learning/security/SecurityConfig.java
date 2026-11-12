@@ -7,6 +7,7 @@ import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
+import org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
 import org.springframework.security.web.SecurityFilterChain;
@@ -17,6 +18,21 @@ import org.springframework.security.web.SecurityFilterChain;
 @RequiredArgsConstructor
 public class SecurityConfig {
 
+  private static final String[] PUBLIC_POST = {"/api/auth/register", "/api/auth/login"};
+
+  private static final String[] PUBLIC_GET = {
+    "/api/courses",
+    "/api/courses/{id}",
+    "/api/courses/{id}/reviews",
+    "/api/lessons/{id}",
+    "/api/categories",
+    "/api/tags"
+  };
+
+  private static final String[] PUBLIC_ANY = {
+    "/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**", "/actuator/health"
+  };
+
   private final RestAuthenticationEntryPoint entryPoint;
   private final RestAccessDeniedHandler accessDeniedHandler;
 
@@ -25,24 +41,7 @@ public class SecurityConfig {
       HttpSecurity http, JwtAuthenticationConverter converter) throws Exception {
     return http.csrf(AbstractHttpConfigurer::disable)
         .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-        .authorizeHttpRequests(
-            auth ->
-                auth.requestMatchers(HttpMethod.POST, "/api/auth/register", "/api/auth/login")
-                    .permitAll()
-                    .requestMatchers(
-                        HttpMethod.GET,
-                        "/api/courses",
-                        "/api/courses/{id}",
-                        "/api/courses/{id}/reviews",
-                        "/api/lessons/{id}",
-                        "/api/categories",
-                        "/api/tags")
-                    .permitAll()
-                    .requestMatchers(
-                        "/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**", "/actuator/health")
-                    .permitAll()
-                    .anyRequest()
-                    .authenticated())
+        .authorizeHttpRequests(this::authorizeRequests)
         .oauth2ResourceServer(
             oauth ->
                 oauth
@@ -55,5 +54,18 @@ public class SecurityConfig {
                     .authenticationEntryPoint(entryPoint)
                     .accessDeniedHandler(accessDeniedHandler))
         .build();
+  }
+
+  private void authorizeRequests(
+      AuthorizeHttpRequestsConfigurer<HttpSecurity>.AuthorizationManagerRequestMatcherRegistry
+          auth) {
+    auth.requestMatchers(HttpMethod.POST, PUBLIC_POST)
+        .permitAll()
+        .requestMatchers(HttpMethod.GET, PUBLIC_GET)
+        .permitAll()
+        .requestMatchers(PUBLIC_ANY)
+        .permitAll()
+        .anyRequest()
+        .authenticated();
   }
 }

@@ -87,13 +87,7 @@ public class ProgressServiceImpl implements ProgressService {
     if (enrollment.getStatus() == EnrollmentStatus.COMPLETED) {
       throw new ConflictException("ALREADY_COMPLETED", "Запись уже завершена, сертификат выдан");
     }
-    ProgressResponse progress = progressOf(enrollmentId, course.getId());
-    // курс без уроков не считается пройденным: завершать нечего
-    if (progress.totalLessons() == 0 || progress.completedLessons() < progress.totalLessons()) {
-      throw new ConflictException(
-          "COURSE_NOT_FINISHED",
-          "Пройдено " + progress.completedLessons() + " из " + progress.totalLessons() + " уроков");
-    }
+    requireCourseFinished(enrollmentId, course.getId());
     Long studentId = enrollment.getStudent().getId();
     Instant now = Instant.now();
     enrollment.complete(now);
@@ -120,6 +114,16 @@ public class ProgressServiceImpl implements ProgressService {
       throw new NotFoundException("User", studentId);
     }
     return certificateRepository.findAllByStudentId(studentId);
+  }
+
+  /** Курс без уроков не считается пройденным: завершать нечего. */
+  private void requireCourseFinished(Long enrollmentId, Long courseId) {
+    ProgressResponse progress = progressOf(enrollmentId, courseId);
+    if (progress.totalLessons() == 0 || progress.completedLessons() < progress.totalLessons()) {
+      throw new ConflictException(
+          "COURSE_NOT_FINISHED",
+          "Пройдено " + progress.completedLessons() + " из " + progress.totalLessons() + " уроков");
+    }
   }
 
   private ProgressResponse progressOf(Long enrollmentId, Long courseId) {
