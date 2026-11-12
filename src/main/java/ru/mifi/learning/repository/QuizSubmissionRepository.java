@@ -42,4 +42,12 @@ public interface QuizSubmissionRepository extends JpaRepository<QuizSubmission, 
       "select count(qs) > 0 from QuizSubmission qs"
           + " where qs.quiz.id in (select m.quiz.id from CourseModule m where m.course.id = :courseId)")
   boolean existsByCourseId(@Param("courseId") Long courseId);
+
+  /** Лучший процент студента по каждому тесту курса, к которому у него есть попытки. */
+  @Query(
+      "select max(qs.percent) from QuizSubmission qs where qs.student.id = :studentId"
+          + " and qs.quiz.id in (select m.quiz.id from CourseModule m where m.course.id = :courseId)"
+          + " group by qs.quiz.id")
+  List<Integer> findBestPercentsByStudentAndCourse(
+      @Param("studentId") Long studentId, @Param("courseId") Long courseId);
 }
