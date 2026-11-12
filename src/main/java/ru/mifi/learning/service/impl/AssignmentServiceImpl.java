@@ -1,5 +1,6 @@
 package ru.mifi.learning.service.impl;
 
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.ApplicationEventPublisher;
@@ -62,6 +63,19 @@ public class AssignmentServiceImpl implements AssignmentService {
     Assignment assignment = access.findWithCourse(assignmentId);
     access.requireReader(access.courseOf(assignment));
     return mapper.toResponse(assignment);
+  }
+
+  @Override
+  @Transactional(readOnly = true)
+  public List<AssignmentResponse> listByLesson(Long lessonId) {
+    Lesson lesson =
+        lessonRepository
+            .findWithCourseById(lessonId)
+            .orElseThrow(() -> new NotFoundException("Lesson", lessonId));
+    access.requireReader(lesson.getModule().getCourse());
+    return assignmentRepository.findByLessonIdOrderByIdAsc(lessonId).stream()
+        .map(mapper::toResponse)
+        .toList();
   }
 
   @Override

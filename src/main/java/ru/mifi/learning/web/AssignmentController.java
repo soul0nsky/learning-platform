@@ -7,6 +7,7 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import java.net.URI;
+import java.util.List;
 import java.util.Set;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -69,6 +70,16 @@ public class AssignmentController {
   @GetMapping("/api/assignments/{id}")
   public AssignmentResponse get(@PathVariable Long id) {
     return assignmentService.get(id);
+  }
+
+  @Operation(summary = "Задания урока (записанный студент, преподаватель курса, администратор)")
+  @ApiResponse(responseCode = "200", description = "Список заданий")
+  @ApiResponse(responseCode = "401", description = "Нет или неверный токен")
+  @ApiResponse(responseCode = "403", description = "Не записан на курс или чужой курс")
+  @ApiResponse(responseCode = "404", description = "Урок не найден")
+  @GetMapping("/api/lessons/{lessonId}/assignments")
+  public List<AssignmentResponse> listByLesson(@PathVariable Long lessonId) {
+    return assignmentService.listByLesson(lessonId);
   }
 
   @Operation(summary = "Изменить задание (преподаватель курса, администратор)")
