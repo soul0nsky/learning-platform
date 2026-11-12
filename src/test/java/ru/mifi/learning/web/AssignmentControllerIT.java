@@ -81,6 +81,24 @@ class AssignmentControllerIT extends AssignmentIntegrationTest {
   }
 
   @Test
+  @DisplayName("задания урока: записанный студент видит список, незаписанный 403, урока нет 404")
+  void listByLesson_byRole_returnsExpectedStatus() throws Exception {
+    mockMvc
+        .perform(get("/api/lessons/{id}/assignments", lessonId).with(asUser(student)))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$[0].id").value(assignmentId))
+        .andExpect(jsonPath("$[0].lessonId").value(lessonId));
+    mockMvc
+        .perform(get("/api/lessons/{id}/assignments", lessonId).with(asUser(outsider)))
+        .andExpect(status().isForbidden())
+        .andExpect(jsonPath("$.error").value("NOT_ENROLLED"));
+    mockMvc
+        .perform(get("/api/lessons/{id}/assignments", 9999).with(asUser(teacher)))
+        .andExpect(status().isNotFound())
+        .andExpect(jsonPath("$.error").value("LESSON_NOT_FOUND"));
+  }
+
+  @Test
   @DisplayName(
       "чтение задания: записанный студент, преподаватель курса и админ 200; остальные 403; нет задания 404")
   void getAssignment_byRole_returnsExpectedStatus() throws Exception {
