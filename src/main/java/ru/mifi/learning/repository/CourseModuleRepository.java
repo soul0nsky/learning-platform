@@ -23,4 +23,12 @@ public interface CourseModuleRepository extends JpaRepository<CourseModule, Long
 
   /** Модуль теста: в {@code Quiz} обратного поля нет, связь ищется запросом. */
   Optional<CourseModule> findByQuizId(Long quizId);
+
+  /** Модуль с курсом и тестом: обе связи к одному, коллекций в графе нет. */
+  @EntityGraph(attributePaths = {"course", "quiz"})
+  Optional<CourseModule> findWithCourseAndQuizById(Long id);
+
+  /** Модуль теста вместе с курсом и самим тестом: проверка прав и параметры за один запрос. */
+  @EntityGraph(attributePaths = {"course", "quiz"})
+  Optional<CourseModule> findWithCourseAndQuizByQuizId(Long quizId);
 }

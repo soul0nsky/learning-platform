@@ -1,6 +1,8 @@
 package ru.mifi.learning.repository;
 
 import java.util.List;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
@@ -16,6 +18,14 @@ public interface QuizSubmissionRepository extends JpaRepository<QuizSubmission, 
 
   @EntityGraph(attributePaths = {"quiz"})
   List<QuizSubmission> findByStudentIdOrderByTakenAtDesc(Long studentId);
+
+  /** Страница попыток теста; студент грузится тем же запросом, без N+1. */
+  @EntityGraph(attributePaths = {"student"})
+  Page<QuizSubmission> findByQuizId(Long quizId, Pageable pageable);
+
+  /** Страница попыток студента; тест и студент грузятся тем же запросом. */
+  @EntityGraph(attributePaths = {"quiz", "student"})
+  Page<QuizSubmission> findByStudentId(Long studentId, Pageable pageable);
 
   boolean existsByStudentId(Long studentId);
 
