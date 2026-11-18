@@ -5,8 +5,8 @@ import ru.mifi.learning.entity.Category;
 
 public interface CategoryRepository extends JpaRepository<Category, Long> {
 
-  boolean existsByName(String name);
+  boolean existsByNameIgnoreCase(String name);
 
   /** Занято ли имя другой категорией: при переименовании своё же имя конфликтом не считается. */
-  boolean existsByNameAndIdNot(String name, Long id);
+  boolean existsByNameIgnoreCaseAndIdNot(String name, Long id);
 }

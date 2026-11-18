@@ -35,15 +35,22 @@ public class AnalyticsQueries {
                 + " (select avg(r.rating) from CourseReview r where r.course.id = c.id),"
                 + " (select avg(qs.percent) from QuizSubmission qs"
                 + "   where qs.quiz.id in"
-                + "   (select m.quiz.id from CourseModule m where m.course.id = c.id)),"
+                + "   (select m.quiz.id from CourseModule m where m.course.id = c.id)"
+                + "   and "
+                + enrolled("qs.student", "c.id")
+                + "),"
                 + " (select count(s) from Submission s join s.assignment a"
                 + "   where s.status = :submitted and "
                 + COURSE_OF_ASSIGNMENT
-                + " = c.id),"
+                + " = c.id and "
+                + enrolled("s.student", "c.id")
+                + "),"
                 + " (select count(s) from Submission s join s.assignment a"
                 + "   where s.status = :graded and "
                 + COURSE_OF_ASSIGNMENT
-                + " = c.id))"
+                + " = c.id and "
+                + enrolled("s.student", "c.id")
+                + "))"
                 + " from Course c where c.id = :courseId",
             CourseStats.class)
         .setParameter("completed", EnrollmentStatus.COMPLETED)
@@ -64,7 +71,8 @@ public class AnalyticsQueries {
                 + " from Submission s join s.assignment a join s.student u"
                 + " where s.status = :graded and "
                 + COURSE_OF_ASSIGNMENT
-                + " = :courseId"
+                + " = :courseId and "
+                + enrolled("u", ":courseId")
                 + " group by u.id, u.name",
             StudentAssignmentAverage.class)
         .setParameter("graded", SubmissionStatus.GRADED)
@@ -79,6 +87,8 @@ public class AnalyticsQueries {
             "select new ru.mifi.learning.dto.StudentQuizBest(u.id, u.name, q.id, max(qs.percent))"
                 + " from QuizSubmission qs join qs.student u join qs.quiz q"
                 + " where q.id in (select m.quiz.id from CourseModule m where m.course.id = :courseId)"
+                + " and "
+                + enrolled("u", ":courseId")
                 + " group by u.id, u.name, q.id",
             StudentQuizBest.class)
         .setParameter("courseId", courseId)
@@ -120,5 +130,17 @@ public class AnalyticsQueries {
             CourseQuizBest.class)
         .setParameter("studentId", studentId)
         .getResultList();
+  }
+
+  /**
+   * Условие «студент сейчас записан на курс»: после отписки его решения и попытки остаются в базе,
+   * но в аналитику курса не попадают.
+   */
+  private static String enrolled(String student, String course) {
+    return "exists (select en.id from Enrollment en where en.student.id = "
+        + student
+        + ".id and en.course.id = "
+        + course
+        + ")";
   }
 }

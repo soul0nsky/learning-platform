@@ -1,6 +1,7 @@
 package ru.mifi.learning.service.impl;
 
 import java.util.List;
+import java.util.Objects;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -40,12 +41,16 @@ public class QuizServiceImpl implements QuizService {
     accessPolicy.requireCourseTeacherOrAdmin(module.getCourse());
     boolean created = module.getQuiz() == null;
     Quiz quiz = created ? new Quiz(request.title().trim()) : module.getQuiz();
-    quiz.setTitle(request.title().trim());
-    quiz.setTimeLimitMinutes(request.timeLimitMinutes());
-    quiz.setPassingScorePercent(
+    int passingScore =
         request.passingScorePercent() != null
             ? request.passingScorePercent()
-            : DEFAULT_PASSING_SCORE);
+            : DEFAULT_PASSING_SCORE;
+    if (!created && changesRules(quiz, request, passingScore)) {
+      access.requireUnlocked(quiz.getId());
+    }
+    quiz.setTitle(request.title().trim());
+    quiz.setTimeLimitMinutes(request.timeLimitMinutes());
+    quiz.setPassingScorePercent(passingScore);
     quiz.setMaxAttempts(request.maxAttempts());
     if (created) {
       module.setQuiz(quiz);
@@ -64,7 +69,7 @@ public class QuizServiceImpl implements QuizService {
     accessPolicy.requireCourseTeacherOrAdmin(module.getCourse());
     Quiz quiz = module.getQuiz();
     if (quiz == null) {
-      throw new NotFoundException("Quiz", "модуля " + moduleId);
+      throw NotFoundException.withMessage("Quiz", "У модуля " + moduleId + " нет теста");
     }
     access.requireUnlocked(quiz.getId());
     // Владелец связи модуль; orphanRemoval удалит тест с вопросами и вариантами.
@@ -88,5 +93,12 @@ public class QuizServiceImpl implements QuizService {
     return moduleRepository
         .findWithCourseAndQuizById(moduleId)
         .orElseThrow(() -> new NotFoundException("Module", moduleId));
+  }
+
+  /** Порог, лимит попыток и время влияют на уже сохранённые результаты, название нет. */
+  private static boolean changesRules(Quiz quiz, QuizRequest request, int passingScore) {
+    return !Objects.equals(quiz.getPassingScorePercent(), passingScore)
+        || !Objects.equals(quiz.getMaxAttempts(), request.maxAttempts())
+        || !Objects.equals(quiz.getTimeLimitMinutes(), request.timeLimitMinutes());
   }
 }

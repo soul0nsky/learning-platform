@@ -44,7 +44,7 @@ public class CategoryServiceImpl implements CategoryService {
   @Transactional
   public CategoryResponse create(CategoryRequest request) {
     String name = request.name().trim();
-    if (categoryRepository.existsByName(name)) {
+    if (categoryRepository.existsByNameIgnoreCase(name)) {
       throw nameTaken(name);
     }
     Category category = categoryRepository.save(new Category(name));
@@ -57,7 +57,7 @@ public class CategoryServiceImpl implements CategoryService {
   public CategoryResponse update(Long id, CategoryRequest request) {
     Category category = findOrThrow(categoryRepository, id, "Category");
     String name = request.name().trim();
-    if (categoryRepository.existsByNameAndIdNot(name, id)) {
+    if (categoryRepository.existsByNameIgnoreCaseAndIdNot(name, id)) {
       throw nameTaken(name);
     }
     category.setName(name);

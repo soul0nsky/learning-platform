@@ -40,7 +40,7 @@ public class TagServiceImpl implements TagService {
   @Transactional
   public TagResponse create(TagRequest request) {
     String name = request.name().trim();
-    if (tagRepository.existsByName(name)) {
+    if (tagRepository.existsByNameIgnoreCase(name)) {
       throw new ConflictException("NAME_TAKEN", "Тег «" + name + "» уже существует");
     }
     Tag tag = tagRepository.save(new Tag(name));

@@ -167,17 +167,53 @@ class AnalyticsServiceIT extends AbstractEnrollmentIT {
   }
 
   @Test
-  @DisplayName("рейтинг: limit обрезает список, студент без показателей не включается")
+  @DisplayName("рейтинг: limit обрезает список до лучшего студента")
   void topStudents_limitOne_returnsOnlyBest() {
     // arrange
     authenticateAs(teacher);
-    saveUser(Role.STUDENT);
 
     // act
     List<TopStudent> top = analyticsService.topStudents(course.getId(), 1);
 
     // assert
     assertThat(top).extracting(TopStudent::studentId).containsExactly(studentA.getId());
+  }
+
+  @Test
+  @DisplayName("рейтинг: записанный студент без решений и попыток не включается")
+  void topStudents_enrolledWithoutResults_isExcluded() {
+    // arrange
+    authenticateAs(teacher);
+    User idle = saveUser(Role.STUDENT);
+    enroll(idle, course);
+
+    // act
+    List<TopStudent> top = analyticsService.topStudents(course.getId(), 10);
+
+    // assert
+    assertThat(top)
+        .extracting(TopStudent::studentId)
+        .containsExactly(studentA.getId(), studentB.getId(), studentC.getId());
+  }
+
+  @Test
+  @DisplayName("отписавшийся студент не попадает ни в рейтинг, ни в статистику курса")
+  void analytics_unenrolledStudent_isExcluded() {
+    // arrange: у студента B оценённое и неоценённое решение и попытка теста
+    authenticateAs(teacher);
+    enrollmentRepository
+        .findByStudentIdAndCourseId(studentB.getId(), course.getId())
+        .ifPresent(enrollmentRepository::delete);
+
+    // act
+    List<TopStudent> top = analyticsService.topStudents(course.getId(), 10);
+    CourseStats stats = analyticsService.courseStats(course.getId());
+
+    // assert
+    assertThat(top).extracting(TopStudent::studentId).doesNotContain(studentB.getId());
+    assertThat(stats.submissionsGraded()).isEqualTo(3);
+    assertThat(stats.submissionsPending()).isEqualTo(1);
+    assertThat(stats.avgQuizPercent()).isEqualTo(55.0);
   }
 
   @Test

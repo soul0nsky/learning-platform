@@ -152,6 +152,9 @@ public class QuizAttemptServiceImpl implements QuizAttemptService {
           if (question == null) {
             throw invalidAnswer("вопрос " + questionId + " не относится к этому тесту");
           }
+          if (optionIds == null) {
+            return; // вопрос без выбранных вариантов: студент не отвечал
+          }
           for (Long optionId : optionIds) {
             selected.add(optionOf(question, optionId));
           }

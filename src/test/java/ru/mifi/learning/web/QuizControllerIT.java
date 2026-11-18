@@ -124,15 +124,30 @@ class QuizControllerIT extends QuizIntegrationTest {
   }
 
   @Test
-  @DisplayName("PUT: параметры можно менять и после попыток, 200")
-  void putQuiz_afterAttempts_changesParameters() throws Exception {
+  @DisplayName("PUT после попыток: смена порога или лимита 409 QUIZ_LOCKED, смена названия 200")
+  void putQuiz_afterAttempts_locksRulesButNotTitle() throws Exception {
+    mockMvc
+        .perform(
+            withJson(put("/api/modules/{id}/quiz", moduleWithQuizId), asUser(teacher), QUIZ_BODY))
+        .andExpect(status().isOk());
     saveAttempt(student);
 
     mockMvc
         .perform(
-            withJson(put("/api/modules/{id}/quiz", moduleWithQuizId), asUser(teacher), QUIZ_BODY))
+            withJson(
+                put("/api/modules/{id}/quiz", moduleWithQuizId),
+                asUser(teacher),
+                QUIZ_BODY.replace("\"passingScorePercent\":70", "\"passingScorePercent\":100")))
+        .andExpect(status().isConflict())
+        .andExpect(jsonPath("$.error").value("QUIZ_LOCKED"));
+    mockMvc
+        .perform(
+            withJson(
+                put("/api/modules/{id}/quiz", moduleWithQuizId),
+                asUser(teacher),
+                QUIZ_BODY.replace("Final", "Final v2")))
         .andExpect(status().isOk())
-        .andExpect(jsonPath("$.title").value("Final"));
+        .andExpect(jsonPath("$.title").value("Final v2"));
   }
 
   @Test

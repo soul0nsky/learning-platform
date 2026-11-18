@@ -15,7 +15,7 @@ public interface TagRepository extends JpaRepository<Tag, Long> {
 
   List<Tag> findByNameIn(Collection<String> names);
 
-  boolean existsByName(String name);
+  boolean existsByNameIgnoreCase(String name);
 
   /**
    * Снимает тег со всех курсов. Тег лежит на обратной стороне связи, и при его удалении Hibernate

@@ -104,4 +104,17 @@ class TagControllerIT extends CourseContentIntegrationTest {
         .perform(delete("/api/tags/{id}", 1).with(asUser(student)))
         .andExpect(status().isForbidden());
   }
+
+  @Test
+  @DisplayName("имя тега уникально без учёта регистра: java и JAVA, второй 409 NAME_TAKEN")
+  void create_sameNameOtherCase_returns409() throws Exception {
+    mockMvc
+        .perform(withJson(post("/api/tags"), asUser(teacher), "{\"name\":\"java\"}"))
+        .andExpect(status().isCreated());
+
+    mockMvc
+        .perform(withJson(post("/api/tags"), asUser(teacher), "{\"name\":\"JAVA\"}"))
+        .andExpect(status().isConflict())
+        .andExpect(jsonPath("$.error").value("NAME_TAKEN"));
+  }
 }
