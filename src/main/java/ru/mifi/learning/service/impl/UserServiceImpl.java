@@ -91,6 +91,7 @@ public class UserServiceImpl implements UserService {
       if (!currentUser.isAdmin()) {
         throw new AccessDeniedException("Менять роль может только администратор");
       }
+      requireRoleNotInUse(user);
       user.setRole(request.role());
     }
     if (request.name() != null) {
@@ -150,5 +151,24 @@ public class UserServiceImpl implements UserService {
         || submissionRepository.existsByStudentId(userId)
         || quizSubmissionRepository.existsByStudentId(userId)
         || reviewRepository.existsByStudentId(userId);
+  }
+
+  /** Роль нельзя снять, пока на ней держатся данные: курсы преподавателя или учёба студента. */
+  private void requireRoleNotInUse(User user) {
+    Long id = user.getId();
+    boolean inUse =
+        switch (user.getRole()) {
+          case TEACHER -> courseRepository.existsByTeacherId(id);
+          case STUDENT ->
+              enrollmentRepository.existsByStudentId(id)
+                  || submissionRepository.existsByStudentId(id)
+                  || quizSubmissionRepository.existsByStudentId(id);
+          default -> false;
+        };
+    if (inUse) {
+      throw new ConflictException(
+          "ROLE_IN_USE",
+          "Роль " + user.getRole() + " нельзя сменить: с ней связаны курсы или учёба");
+    }
   }
 }

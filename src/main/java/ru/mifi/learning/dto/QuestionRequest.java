@@ -17,5 +17,5 @@ public record QuestionRequest(
     @NotBlank String text,
     @NotNull QuestionType type,
     @Min(1) @Max(100) Integer points,
-    @Min(0) Integer position,
+    @Min(0) @Max(10_000) Integer position,
     @NotEmpty List<@Valid @NotNull AnswerOptionRequest> options) {}

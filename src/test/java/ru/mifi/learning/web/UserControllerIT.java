@@ -326,4 +326,68 @@ class UserControllerIT extends AbstractIntegrationTest {
         .perform(delete("/api/users/{id}", admin.getId()).with(asUser(student)))
         .andExpect(status().isForbidden());
   }
+
+  @Test
+  @DisplayName("пустой или пробельный e-mail в PATCH возвращает 400, а не 500")
+  void update_blankEmail_returns400() throws Exception {
+    for (String email : new String[] {"", "   "}) {
+      mockMvc
+          .perform(
+              patch("/api/users/{id}", student.getId())
+                  .with(asUser(student))
+                  .contentType(MediaType.APPLICATION_JSON)
+                  .content("{\"email\":\"" + email + "\"}"))
+          .andExpect(status().isBadRequest())
+          .andExpect(jsonPath("$.error").value("VALIDATION_FAILED"));
+    }
+  }
+
+  @Test
+  @DisplayName("пароль длиннее 72 байт в UTF-8 возвращает 400, 36 кириллических символов проходят")
+  void update_passwordOver72Bytes_returns400() throws Exception {
+    mockMvc
+        .perform(
+            patch("/api/users/{id}", student.getId())
+                .with(asUser(student))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"password\":\"" + "я".repeat(40) + "\"}"))
+        .andExpect(status().isBadRequest())
+        .andExpect(jsonPath("$.fieldErrors[0].field").value("password"));
+    mockMvc
+        .perform(
+            patch("/api/users/{id}", student.getId())
+                .with(asUser(student))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"password\":\"" + "я".repeat(36) + "\"}"))
+        .andExpect(status().isOk());
+  }
+
+  @Test
+  @DisplayName("роль преподавателя с курсами и студента с записью сменить нельзя: 409 ROLE_IN_USE")
+  void update_roleInUse_returns409() throws Exception {
+    // arrange
+    User teacher = saveUser(Role.TEACHER);
+    var course = saveCourse(teacher);
+    mockMvc
+        .perform(post("/api/courses/{id}/enrollments", course.getId()).with(asUser(student)))
+        .andExpect(status().isCreated());
+
+    // act + assert
+    mockMvc
+        .perform(
+            patch("/api/users/{id}", teacher.getId())
+                .with(asUser(admin))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"role\":\"STUDENT\"}"))
+        .andExpect(status().isConflict())
+        .andExpect(jsonPath("$.error").value("ROLE_IN_USE"));
+    mockMvc
+        .perform(
+            patch("/api/users/{id}", student.getId())
+                .with(asUser(admin))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"role\":\"TEACHER\"}"))
+        .andExpect(status().isConflict())
+        .andExpect(jsonPath("$.error").value("ROLE_IN_USE"));
+  }
 }

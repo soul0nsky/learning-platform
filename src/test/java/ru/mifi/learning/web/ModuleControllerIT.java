@@ -96,6 +96,13 @@ class ModuleControllerIT extends CourseContentIntegrationTest {
             withJson(patch("/api/modules/{id}", moduleId), asUser(teacher), "{\"title\":\"\"}"))
         .andExpect(status().isBadRequest());
     mockMvc
+        .perform(
+            withJson(
+                patch("/api/modules/{id}", moduleId),
+                asUser(teacher),
+                "{\"orderIndex\":" + Integer.MAX_VALUE + "}"))
+        .andExpect(status().isBadRequest());
+    mockMvc
         .perform(withJson(patch("/api/modules/{id}", 9999), asUser(teacher), "{}"))
         .andExpect(status().isNotFound())
         .andExpect(jsonPath("$.error").value("MODULE_NOT_FOUND"));
