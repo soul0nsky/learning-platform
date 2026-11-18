@@ -17,7 +17,8 @@
 
 ```bash
 git clone <url-репозитория> learning-platform && cd learning-platform
-cp .env.example .env            # демо-значения; для своего стенда поменяйте пароли и JWT_SECRET
+cp .env.example .env            # демо-значения; для своего стенда поменяйте пароли
+echo "JWT_SECRET=$(openssl rand -base64 48)" >> .env   # свой ключ подписи токенов
 docker compose up --build       # первая сборка 2-3 минуты
 ```
 
@@ -37,7 +38,10 @@ docker compose up --build       # первая сборка 2-3 минуты
 Нужны JDK 17+, Maven 3.9+ и PostgreSQL 15+. Тестам нужен Docker: Testcontainers поднимает PostgreSQL сам.
 
 ```bash
-cp .env.example .env            # DB_URL укажите на свою базу
+createuser -P learning          # пароль learning, как в .env.example
+createdb -O learning learning
+cp .env.example .env
+echo "JWT_SECRET=$(openssl rand -base64 48)" >> .env
 mvn spring-boot:run             # профиль dev по умолчанию: создаёт демо-данные
 mvn verify                      # Spotless, все тесты, отчёт JaCoCo в target/site/jacoco/index.html
 ```
@@ -176,7 +180,7 @@ curl -s "$BASE/api/analytics/courses/1/top-students?limit=5" -H "Authorization: 
 | Проекции JPQL и агрегаты | `repository/AnalyticsQueries`, `select new` в репозиториях |
 | Транзакции | `@Transactional` в `service/impl` |
 | Оптимистичная блокировка | `@Version` в `entity/Course`, код `STALE_VERSION` |
-| Ограничения БД и коды 409 | `exception/ConstraintErrorCodes`, тест `ConstraintMappingTest` |
+| Ограничения БД и коды 409 | `exception/ConstraintErrorCodes`, тест `ConstraintMappingIT` |
 
 Все связи `LAZY`. Каскад идёт только по структуре курса; данные студентов блокируют удаление ответом `409`
 (таблица удалений в [docs/model.md](docs/model.md)).
