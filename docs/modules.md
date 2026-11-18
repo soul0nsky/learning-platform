@@ -50,10 +50,10 @@ flowchart LR
 
 | Класс | Что делает |
 |---|---|
-| `OpenApiConfig` | Бин `OpenAPI`: заголовок «Learning Platform API» v1, схема безопасности `bearerAuth` (HTTP bearer, формат JWT) и требование её по умолчанию - Swagger UI даёт кнопку Authorize |
+| `OpenApiConfig` | Бин `OpenAPI`: заголовок «Learning Platform API» v1, схема безопасности `bearerAuth` (HTTP bearer, формат JWT) и требование её по умолчанию, поэтому в Swagger UI есть кнопка Authorize |
 
 - Остальные параметры (профили, `ddl-auto`, секреты, флаги сидера) лежат не в Java, а в
-  `application.yml` и `application-{dev,prod}.yml`, значения - из переменных окружения
+  `application.yml` и `application-{dev,prod}.yml`, значения берутся из переменных окружения
   ([ADR-008](adr/ADR-008-config-schema-seeds.md)). Пароль и секрет JWT по умолчанию пусты.
 
 ## `security`
@@ -74,8 +74,8 @@ JWT-аутентификация и авторизация поверх Spring S
 | `SecurityErrorWriter` | Пишет `ErrorDto` в `HttpServletResponse` напрямую: фильтры работают до контроллеров и `@RestControllerAdvice` их не видит |
 
 - Один секрет HS256 на выпуск и проверку, потому что токены выдаёт и проверяет одно приложение (ADR-006).
-- Роль проверяется на контроллерах через `@PreAuthorize`, а ресурсные правила («это твой курс», «ты записан») -
-  в одном классе `AccessPolicy`, а не `if` в каждом сервисе ([ADR-011](adr/ADR-011-architecture.md)).
+- Роль проверяется на контроллерах через `@PreAuthorize`, а ресурсные правила («это твой курс», «ты записан»)
+  собраны в одном классе `AccessPolicy`, а не размазаны `if` по сервисам ([ADR-011](adr/ADR-011-architecture.md)).
 - Ошибки фильтров и ошибки контроллеров имеют один формат `ErrorDto`.
 
 ## `exception`
@@ -115,21 +115,21 @@ JWT-аутентификация и авторизация поверх Spring S
 
 ## `entity`
 
-18 сущностей JPA, перечисления и общие предки. Подробные таблицы, ER-диаграмма и каскады - в
-[model.md](model.md); решения - [ADR-002](adr/ADR-002-domain-model.md),
+18 сущностей JPA, перечисления и общие предки. Подробные таблицы, ER-диаграмма и каскады в
+[model.md](model.md); решения в [ADR-002](adr/ADR-002-domain-model.md),
 [ADR-003](adr/ADR-003-one-to-one.md), [ADR-005](adr/ADR-005-delete-policy.md).
 
 | Группа | Классы | Что делает |
 |---|---|---|
-| Предки | `Auditable`, `BaseEntity` | `Auditable` (`@MappedSuperclass`): `created_at`/`updated_at` и `equals`/`hashCode` по id с учётом прокси. `BaseEntity`: добавляет `id` (`IDENTITY`). `Profile` наследует `Auditable`, так как его ключ - `@MapsId` |
-| Пользователи | `User`, `Profile`, `ContactInfo`, `Role` | Пользователь с ролью `STUDENT`/`TEACHER`/`ADMIN`; профиль 1-1 с общим ключом (`@MapsId`); `ContactInfo` - `@Embeddable` (телефон, Telegram, город) в таблице профиля |
+| Предки | `Auditable`, `BaseEntity` | `Auditable` (`@MappedSuperclass`): `created_at`/`updated_at` и `equals`/`hashCode` по id с учётом прокси. `BaseEntity`: добавляет `id` (`IDENTITY`). `Profile` наследует `Auditable`, так как его ключ задаёт `@MapsId` |
+| Пользователи | `User`, `Profile`, `ContactInfo`, `Role` | Пользователь с ролью `STUDENT`/`TEACHER`/`ADMIN`; профиль 1-1 с общим ключом (`@MapsId`); `ContactInfo` это `@Embeddable` (телефон, Telegram, город) в таблице профиля |
 | Каталог | `Category`, `Tag`, `Course` | Категория, тег (обратная сторона M-M), курс: владелец связи с тегами (`course_tag`), `@Version`, каскад на модули |
 | Структура курса | `CourseModule`, `Lesson`, `Assignment` | Модуль (не `Module`: имя затеняет `java.lang.Module`), урок, задание; цепочка с каскадом `ALL` + `orphanRemoval` |
-| Тесты | `Quiz`, `Question`, `AnswerOption`, `QuestionType` | Тест (владелец 1-1 - модуль, обратного поля нет), вопросы (`SINGLE_CHOICE`/`MULTIPLE_CHOICE`), варианты |
+| Тесты | `Quiz`, `Question`, `AnswerOption`, `QuestionType` | Тест (владелец 1-1 модуль, обратного поля нет), вопросы (`SINGLE_CHOICE`/`MULTIPLE_CHOICE`), варианты |
 | Обучение | `Enrollment`, `EnrollmentStatus`, `LessonProgress`, `Submission`, `SubmissionStatus`, `QuizSubmission`, `CourseReview` | Запись на курс (`ACTIVE`/`COMPLETED`), отметка пройденного урока, решение (`SUBMITTED`/`GRADED`), попытка теста с выбранными вариантами, отзыв |
-| Прочее | `Certificate`, `Notification`, `NotificationType` | Сертификат (владелец 1-1 с записью - он), уведомление пяти типов (`ENROLLED`, `ASSIGNMENT_CREATED`, `SUBMISSION_GRADED`, `QUIZ_PASSED`, `CERTIFICATE_ISSUED`) |
+| Прочее | `Certificate`, `Notification`, `NotificationType` | Сертификат (он владелец 1-1 с записью), уведомление пяти типов (`ENROLLED`, `ASSIGNMENT_CREATED`, `SUBMISSION_GRADED`, `QUIZ_PASSED`, `CERTIFICATE_ISSUED`) |
 
-- Все `@ManyToOne`, `@OneToOne` и коллекции - `LAZY`, EAGER нигде ([ADR-004](adr/ADR-004-lazy-loading.md)).
+- Все `@ManyToOne`, `@OneToOne` и коллекции объявлены `LAZY`, EAGER нигде ([ADR-004](adr/ADR-004-lazy-loading.md)).
 - Связи 1-1: владелец всегда тот, у кого внешний ключ; обратного поля нет в `User` (профиль), `Quiz`
   (модуль) и `Enrollment` (сертификат) ([ADR-003](adr/ADR-003-one-to-one.md)).
 - Каскад ORM только по композиции структуры курса; данные студентов каскадом не удаляются. Зависимые строки
@@ -140,7 +140,7 @@ JWT-аутентификация и авторизация поверх Spring S
 ## `repository`
 
 Spring Data JPA: по одному интерфейсу на сущность (`ProfileRepository` и `AnswerOptionRepository` без собственных методов) и один класс
-аналитики. Какой метод что грузит - решает репозиторий ([ADR-004](adr/ADR-004-lazy-loading.md), числа запросов
+аналитики. Какой метод что грузит, решает репозиторий ([ADR-004](adr/ADR-004-lazy-loading.md), числа запросов
 в [lazy-loading.md](lazy-loading.md)).
 
 | Класс | Что делает |
@@ -157,7 +157,7 @@ Spring Data JPA: по одному интерфейсу на сущность (`
 | `CertificateRepository` | Поиск по записи и по коду; проекция сертификатов студента в `CertificateResponse` |
 | `CourseReviewRepository` | Проверка дубля отзыва, страница отзывов с автором в графе |
 | `NotificationRepository` | Страницы уведомлений получателя (все/непрочитанные), поиск «своего» уведомления, счётчик непрочитанных, id студентов курса |
-| `CategoryRepository`, `TagRepository` | Проверка занятости имени; для тегов - нативный `delete from course_tag` (`detachFromCourses`), так как со стороны тега Hibernate связующие строки не чистит |
+| `CategoryRepository`, `TagRepository` | Проверка занятости имени; для тегов нативный `delete from course_tag` (`detachFromCourses`), так как со стороны тега Hibernate связующие строки не чистит |
 | `ProfileRepository` | Чтение профиля по ключу (= id пользователя) |
 | `AnalyticsQueries` | Класс на `EntityManager`: пять JPQL-запросов `select new ...` для аналитики, сущности не загружаются |
 
@@ -168,7 +168,7 @@ Spring Data JPA: по одному интерфейсу на сущность (`
 
 ## `dto`
 
-Тела запросов и ответов - `record` ([ADR-011](adr/ADR-011-architecture.md)). Запросы несут Bean Validation
+Тела запросов и ответов это `record` ([ADR-011](adr/ADR-011-architecture.md)). Запросы несут Bean Validation
 (`@NotBlank`, `@Size`, `@Min` и др.); сущности наружу не выходят ([ADR-004](adr/ADR-004-lazy-loading.md)).
 Классы сгруппированы по агрегатам.
 
@@ -177,15 +177,15 @@ Spring Data JPA: по одному интерфейсу на сущность (`
 | Общие | `PageResponse<T>`, `UserRef` | Страница (`content`, `page`, `size`, `totalElements`, `totalPages`); краткая ссылка на пользователя без e-mail и роли |
 | Аутентификация и пользователи | `RegisterRequest`, `LoginRequest`, `TokenResponse`, `CreateUserRequest`, `UpdateUserRequest`, `UserResponse` | Регистрация, вход, выданный токен, создание и частичное изменение пользователя |
 | Профиль | `ProfileRequest`, `ProfileResponse`, `ContactInfoDto` | Профиль и контакты |
-| Каталог | `CategoryRequest/Response`, `TagRequest/Response`, `CourseCreateRequest`, `CourseUpdateRequest`, `CourseTagsRequest/Response`, `CourseSummary`, `CourseDetails`, `ModuleDetails`, `LessonSummary`, `QuizRef` | Категории, теги, курс; `CourseUpdateRequest` несёт `version` для оптимистичной проверки; `CourseDetails` - курс со структурой |
+| Каталог | `CategoryRequest/Response`, `TagRequest/Response`, `CourseCreateRequest`, `CourseUpdateRequest`, `CourseTagsRequest/Response`, `CourseSummary`, `CourseDetails`, `ModuleDetails`, `LessonSummary`, `QuizRef` | Категории, теги, курс; `CourseUpdateRequest` несёт `version` для оптимистичной проверки; `CourseDetails` содержит курс со структурой |
 | Структура курса | `ModuleRequest/UpdateRequest/Response`, `LessonRequest/UpdateRequest/Response` | Модули и уроки |
 | Задания и решения | `AssignmentRequest`, `AssignmentUpdateRequest`, `AssignmentResponse`, `SubmissionRequest`, `SubmissionResponse`, `GradeRequest` | Задания, отправка и оценка решений |
-| Тесты | `QuizRequest`, `QuizResponse`, `QuizView`, `QuizContent`, `QuizUpsertResult`, `QuestionRequest/UpdateRequest/Response/View`, `AnswerOptionRequest/Response/View`, `TakeQuizRequest`, `QuizResultResponse`, `QuizSubmissionResponse` | Тест, вопросы, варианты и попытки. `QuizContent` - sealed-интерфейс над `QuizResponse` (с верными ответами, для преподавателя) и `QuizView` (без них, для студента) |
-| Записи и прогресс | `EnrollRequest`, `EnrollmentResponse`, `ProgressResponse`, `ProgressPercent`, `CertificateResponse`, `StudentInCourse`, `CourseOfStudent` | Запись, прогресс (`ProgressPercent` - расчёт процента с округлением вниз), сертификат, строки списков «студенты курса» и «курсы студента» |
+| Тесты | `QuizRequest`, `QuizResponse`, `QuizView`, `QuizContent`, `QuizUpsertResult`, `QuestionRequest/UpdateRequest/Response/View`, `AnswerOptionRequest/Response/View`, `TakeQuizRequest`, `QuizResultResponse`, `QuizSubmissionResponse` | Тест, вопросы, варианты и попытки. `QuizContent` это sealed-интерфейс над `QuizResponse` (с верными ответами, для преподавателя) и `QuizView` (без них, для студента) |
+| Записи и прогресс | `EnrollRequest`, `EnrollmentResponse`, `ProgressResponse`, `ProgressPercent`, `CertificateResponse`, `StudentInCourse`, `CourseOfStudent` | Запись, прогресс (`ProgressPercent` считает процент с округлением вниз), сертификат, строки списков «студенты курса» и «курсы студента» |
 | Отзывы и уведомления | `ReviewRequest`, `ReviewResponse`, `NotificationResponse`, `NotificationReadRequest` | Отзывы; уведомления (в PATCH допустимо только `read = true`) |
 | Аналитика | `CourseStats`, `CoursePerformance`, `StudentPerformance`, `StudentAssignmentAverage`, `StudentQuizBest`, `CourseQuizBest`, `TopStudent` | Результаты JPQL-проекций и итоги аналитики |
 
-- Часть DTO - одновременно целевые типы проекций репозиториев (`StudentInCourse`, `CourseOfStudent`,
+- Часть DTO одновременно служит целевыми типами проекций репозиториев (`StudentInCourse`, `CourseOfStudent`,
   `CertificateResponse`, `CourseStats` и др.): строка собирается одним SQL без загрузки сущностей.
 
 ## `mapper`
@@ -209,8 +209,8 @@ MapStruct (`componentModel = "spring"`), из сущностей в DTO ([ADR-01
 
 ## `service` и `service.impl`
 
-Пакет `service` - 17 интерфейсов (DIP, моки в unit-тестах), `service.impl` - реализации с
-`@Transactional` на методах: чтение - `readOnly = true`, запись - обычная транзакция. Сервис на агрегат
+Пакет `service` содержит 17 интерфейсов (DIP, моки в unit-тестах), `service.impl` реализации с
+`@Transactional` на методах: чтение с `readOnly = true`, запись в обычной транзакции. Сервис на агрегат
 ([ADR-011](adr/ADR-011-architecture.md)); DTO собирается внутри транзакции
 ([ADR-004](adr/ADR-004-lazy-loading.md)).
 
@@ -219,9 +219,9 @@ MapStruct (`componentModel = "spring"`), из сущностей в DTO ([ADR-01
 | Класс | Что делает |
 |---|---|
 | `EntityFinder` | `findOrThrow(repository, id, "Course")`: «найти или 404» для всех сервисов (`COURSE_NOT_FOUND`) |
-| `AssignmentAccess` | Задание вместе с курсом; `requireReader`: администратор всегда, преподаватель - своего курса, студент - записанный |
+| `AssignmentAccess` | Задание вместе с курсом; `requireReader`: администратор всегда, преподаватель своего курса, студент записанный |
 | `QuizAccess` | Тест вместе с модулем и курсом; права автора и читателя; `requireUnlocked` (409 `QUIZ_LOCKED`) |
-| `CourseDeletionGuard` | Проверки перед удалением курса, модуля, урока: данные студентов есть - 409 |
+| `CourseDeletionGuard` | Проверки перед удалением курса, модуля, урока: если данные студентов есть, 409 |
 | `CourseReferenceResolver` | Преподаватель по id (404/422 `NOT_A_TEACHER`) и теги по id (404 `TAG_NOT_FOUND`) |
 | `CourseSpecifications` | `Specification` фильтра каталога: категория, преподаватель, тег, подстрока названия (с экранированием `%`, `_`) |
 | `QuestionAssembler` | Сборка вариантов вопроса и проверка формы (`INVALID_QUESTION`) |
@@ -237,21 +237,21 @@ MapStruct (`componentModel = "spring"`), из сущностей в DTO ([ADR-01
 |---|---|---|
 | `AuthService` (`AuthServiceImpl`) | Регистрация делегируется `UserService` (роль только `STUDENT`); вход: e-mail нормализуется, одинаковый ответ на «нет e-mail» и «неверный пароль» | 401 `BAD_CREDENTIALS` |
 | `UserService` (`UserServiceImpl`) | Регистрация и создание пользователя вместе с пустым профилем в одной транзакции; e-mail приводится к нижнему регистру и уникален; свои данные или администратор; роль меняет только администратор; удаление запрещено, если есть курсы, записи, решения, попытки или отзывы | 409 `EMAIL_TAKEN`, 409 `USER_HAS_DATA`; `AccessDeniedException` (403 `FORBIDDEN`) при смене роли не администратором |
-| `ProfileService` (`ProfileServiceImpl`) | Читать и менять - сам пользователь или администратор; `put` создаёт профиль, если его нет | - |
+| `ProfileService` (`ProfileServiceImpl`) | Читает и меняет сам пользователь или администратор; `put` создаёт профиль, если его нет | - |
 | `CategoryService` (`CategoryServiceImpl`) | Имя категории уникально, при переименовании своё имя конфликтом не считается; категория с курсами не удаляется | 409 `NAME_TAKEN`, 409 `CATEGORY_IN_USE` |
 | `TagService` (`TagServiceImpl`) | Имя тега уникально; удаление сначала снимает тег со всех курсов | 409 `NAME_TAKEN` |
-| `CourseService` (`CourseServiceImpl`) | Каталог с фильтрами и страницами; преподаватель создаёт курс себе, администратор обязан указать преподавателя (роль `TEACHER`); править и удалять - преподаватель курса или администратор; версия из запроса должна совпасть с текущей; удаление курса с данными студентов запрещено; замена набора тегов | 400 `TEACHER_ID_REQUIRED`, 422 `NOT_A_TEACHER`, 409 `STALE_VERSION`, 409 `COURSE_HAS_LEARNING_DATA`; `AccessDeniedException` при создании курса за другого преподавателя |
+| `CourseService` (`CourseServiceImpl`) | Каталог с фильтрами и страницами; преподаватель создаёт курс себе, администратор обязан указать преподавателя (роль `TEACHER`); правит и удаляет преподаватель курса или администратор; версия из запроса должна совпасть с текущей; удаление курса с данными студентов запрещено; замена набора тегов | 400 `TEACHER_ID_REQUIRED`, 422 `NOT_A_TEACHER`, 409 `STALE_VERSION`, 409 `COURSE_HAS_LEARNING_DATA`; `AccessDeniedException` при создании курса за другого преподавателя |
 | `CourseContentService` (`CourseContentServiceImpl`) | Модули и уроки: правит преподаватель курса или администратор; индекс порядка назначается следом за последним; модуль и урок с решениями, попытками теста или прогрессом не удаляются | 409 `HAS_LEARNING_DATA` |
-| `EnrollmentService` (`EnrollmentServiceImpl`) | Студент записывает себя, администратор указывает студента; записать можно только `STUDENT`; отписка - сам студент, преподаватель курса или администратор, завершённый курс отписать нельзя; список студентов курса - преподаватель/администратор, курсы студента - сам или администратор. Публикует `StudentEnrolledEvent` | 400 `STUDENT_ID_REQUIRED`, 422 `NOT_A_STUDENT`, 409 `ALREADY_ENROLLED`, 409 `ENROLLMENT_COMPLETED` |
-| `ProgressService` (`ProgressServiceImpl`) | Отметка урока - только владелец записи, урок должен принадлежать курсу записи, повтор идемпотентен; выдача сертификата - преподаватель курса или администратор, только когда пройдены все уроки (курс без уроков не считается пройденным); итоговая оценка - среднее лучших процентов по тестам курса, без попыток - 100. Публикует `CertificateIssuedEvent` | 403 `NOT_ENROLLED` (чужая запись), 400 `LESSON_NOT_IN_COURSE`, 409 `ALREADY_COMPLETED`, 409 `COURSE_NOT_FINISHED` |
+| `EnrollmentService` (`EnrollmentServiceImpl`) | Студент записывает себя, администратор указывает студента; записать можно только `STUDENT`; отписывает сам студент, преподаватель курса или администратор, завершённый курс отписать нельзя; список студентов курса видит преподаватель или администратор, курсы студента сам студент или администратор. Публикует `StudentEnrolledEvent` | 400 `STUDENT_ID_REQUIRED`, 422 `NOT_A_STUDENT`, 409 `ALREADY_ENROLLED`, 409 `ENROLLMENT_COMPLETED` |
+| `ProgressService` (`ProgressServiceImpl`) | Урок отмечает только владелец записи, урок должен принадлежать курсу записи, повтор идемпотентен; сертификат выдаёт преподаватель курса или администратор, только когда пройдены все уроки (курс без уроков не считается пройденным); итоговая оценка равна среднему лучших процентов по тестам курса, без попыток 100. Публикует `CertificateIssuedEvent` | 403 `NOT_ENROLLED` (чужая запись), 400 `LESSON_NOT_IN_COURSE`, 409 `ALREADY_COMPLETED`, 409 `COURSE_NOT_FINISHED` |
 | `AssignmentService` (`AssignmentServiceImpl`) | Создаёт, правит, удаляет преподаватель курса или администратор; читают также записанные студенты; нельзя снизить максимум ниже уже выставленной оценки; задание с решениями не удаляется. Публикует `AssignmentCreatedEvent` | 409 `HAS_LEARNING_DATA`, 409 `MAX_SCORE_BELOW_GRADES` |
-| `SubmissionService` (`SubmissionServiceImpl`) | Отправка - записанный студент, одно решение на задание; оценка - преподаватель курса или администратор, не больше максимума задания; список решений задания - преподаватель/администратор, «мои решения» - сам или администратор. Публикует `SubmissionGradedEvent` | 409 `ALREADY_SUBMITTED`, 400 `SCORE_OUT_OF_RANGE` |
+| `SubmissionService` (`SubmissionServiceImpl`) | Отправляет записанный студент, одно решение на задание; оценивает преподаватель курса или администратор, не больше максимума задания; список решений задания видит преподаватель или администратор, «мои решения» сам студент или администратор. Публикует `SubmissionGradedEvent` | 409 `ALREADY_SUBMITTED`, 400 `SCORE_OUT_OF_RANGE` |
 | `QuizService` (`QuizServiceImpl`) | `PUT` создаёт тест модуля или заменяет его параметры (порог по умолчанию задан константой); удаление теста с попытками запрещено; читает студент курса (без верных ответов), преподаватель курса и администратор (с ними) | 409 `QUIZ_LOCKED`, 404 `QUIZ_NOT_FOUND` при удалении несуществующего теста |
 | `QuestionService` (`QuestionServiceImpl`) | Вопросы и варианты правит преподаватель курса или администратор; хотя бы один верный вариант, у `SINGLE_CHOICE` ровно один; после первой попытки любая правка заблокирована | 400 `INVALID_QUESTION`, 409 `QUIZ_LOCKED` |
-| `QuizAttemptService` (`QuizAttemptServiceImpl`) | Пройти тест - записанный студент; лимит попыток проверяется до подсчёта баллов; ответ про чужой вопрос или вариант отклоняется; балл считает `QuizScoringService`; при прохождении порога публикуется `QuizPassedEvent`; попытки теста - преподаватель/администратор, попытки студента - сам или администратор | 409 `QUIZ_EMPTY`, 409 `ATTEMPTS_EXCEEDED`, 400 `INVALID_ANSWER` |
-| `ReviewService` (`ReviewServiceImpl`) | Отзыв - записанный студент, один на курс; удаляет автор или администратор; отзывы курса читаются страницами | 409 `ALREADY_REVIEWED` |
+| `QuizAttemptService` (`QuizAttemptServiceImpl`) | Проходит тест записанный студент; лимит попыток проверяется до подсчёта баллов; ответ про чужой вопрос или вариант отклоняется; балл считает `QuizScoringService`; при прохождении порога публикуется `QuizPassedEvent`; попытки теста видит преподаватель или администратор, попытки студента сам студент или администратор | 409 `QUIZ_EMPTY`, 409 `ATTEMPTS_EXCEEDED`, 400 `INVALID_ANSWER` |
+| `ReviewService` (`ReviewServiceImpl`) | Отзыв оставляет записанный студент, один на курс; удаляет автор или администратор; отзывы курса читаются страницами | 409 `ALREADY_REVIEWED` |
 | `NotificationService` (`NotificationServiceImpl`) | Только свои уведомления; поиск сразу по получателю, поэтому чужое уведомление неотличимо от несуществующего. Создаёт уведомления не сервис, а `NotificationListener` | 404 `NOTIFICATION_NOT_FOUND` |
-| `AnalyticsService` (`AnalyticsServiceImpl`) | Статистика курса и топ студентов - преподаватель курса или администратор; успеваемость студента - сам или администратор. Запросы - через `AnalyticsQueries`, округление и среднее - `Averages` | - |
+| `AnalyticsService` (`AnalyticsServiceImpl`) | Статистику курса и топ студентов видит преподаватель курса или администратор, успеваемость студента сам студент или администратор. Запросы идут через `AnalyticsQueries`, округление и среднее считает `Averages` | - |
 
 - Конфликт ограничения ловится `saveAndFlush` внутри метода (запись, отметка урока, попытка теста), чтобы гонка
   дала предсказуемый 409, а не ошибку при коммите.
@@ -281,7 +281,7 @@ MapStruct (`componentModel = "spring"`), из сущностей в DTO ([ADR-01
 
 REST-контроллеры. Контроллер только принимает запрос, валидирует (`@Valid`, `@Validated`), вызывает интерфейс
 сервиса и отдаёт DTO; бизнес-правил в нём нет ([ADR-011](adr/ADR-011-architecture.md)). Роль проверяется
-`@PreAuthorize`, ресурсные правила - в сервисе через `AccessPolicy`. Каждый метод описан в Swagger
+`@PreAuthorize`, ресурсные правила проверяются в сервисе через `AccessPolicy`. Каждый метод описан в Swagger
 (`@Operation`, `@ApiResponse` с кодами ошибок). Коды ошибок возвращает сервис (раздел выше) и
 `GlobalExceptionHandler`; контроллеры собственных кодов не вводят.
 
@@ -299,7 +299,7 @@ REST-контроллеры. Контроллер только принимае�
 
 | Класс | Что делает |
 |---|---|
-| `DemoDataSeeder` | `ApplicationRunner` под `@ConditionalOnProperty(app.seed.enabled=true)`. Пропускает запуск, если в базе уже есть хотя бы один пользователь или не задан `app.seed.password`; все три шага - в одной транзакции (сбой оставляет базу пустой) |
+| `DemoDataSeeder` | `ApplicationRunner` под `@ConditionalOnProperty(app.seed.enabled=true)`. Пропускает запуск, если в базе уже есть хотя бы один пользователь или не задан `app.seed.password`; все три шага идут в одной транзакции (сбой оставляет базу пустой) |
 | `DemoUsers` | Шаг 1: администратор, два преподавателя, четыре студента, профили с контактами. Первого администратора создаёт прямым вызовом `UserService.create` (создавать некому) |
 | `DemoCatalog` | Шаг 2: категории и теги (от имени администратора), курс «Основы Hibernate» со структурой, заданиями и тестом, ещё два курса для фильтров (от имени преподавателя) |
 | `DemoQuizzes` | Тесты модулей: параметры и по три вопроса (одиночный и множественный выбор) через `QuizService` и `QuestionService` |

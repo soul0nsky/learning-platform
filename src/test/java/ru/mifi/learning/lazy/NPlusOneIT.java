@@ -64,7 +64,8 @@ class NPlusOneIT extends AbstractIntegrationTest {
     statistics().clear();
 
     // act
-    // Показательный антипример: teacher - LAZY, каждый getTeacher().getEmail() идёт в базу.
+    // Показательный антипример: teacher объявлен LAZY, поэтому каждый getTeacher().getEmail() идёт
+    // в базу.
     List<String> emails =
         new TransactionTemplate(transactionManager)
             .execute(

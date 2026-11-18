@@ -173,7 +173,7 @@ erDiagram
 ([ADR-003](adr/ADR-003-one-to-one.md)): обратная сторона 1-1 не бывает ленивой без bytecode enhancement.
 
 **1. Общий первичный ключ (`@MapsId`): `User` и `Profile`.** Ключ профиля совпадает с ключом пользователя;
-`user_id` - PK и FK одновременно. В `User` поля `profile` нет, профиль читают по `findById(userId)`.
+`user_id` служит и PK, и FK. В `User` поля `profile` нет, профиль читают по `findById(userId)`.
 
 ```java
 // Profile
@@ -208,7 +208,7 @@ private Enrollment enrollment;
 
 ### Один ко многим
 
-Сторона «многие» - `@ManyToOne(fetch = LAZY, optional = ...)` с FK; сторона «один» - `@OneToMany(mappedBy)` там,
+Сторона «многие» это `@ManyToOne(fetch = LAZY, optional = ...)` с FK, сторона «один» это `@OneToMany(mappedBy)` там,
 где коллекция нужна в домене. Примеры (владелец коллекции, затем элементы): `Category` и `Course`, `User` (teacher) и `Course`, `Course` и `CourseModule`,
 `CourseModule` и `Lesson`, `Lesson` и `Assignment`, `Assignment` и `Submission`, `Quiz` и `Question`,
 `Question` и `AnswerOption`, `Course` и `CourseReview`, `User` и `Notification`, `Enrollment` и `LessonProgress`.
@@ -250,7 +250,7 @@ private Set<Course> courses = new HashSet<>();
 ```
 
 **Через сущность: `User` и `Course` (`Enrollment`).** У связи есть собственные данные (дата записи, статус,
-дата завершения), поэтому связка - полноценная сущность с двумя `@ManyToOne` и `UNIQUE` на пару.
+дата завершения), поэтому связка становится полноценной сущностью с двумя `@ManyToOne` и `UNIQUE` на пару.
 Тот же приём у пар `User` и `Assignment` (`Submission`), `User` и `Quiz` (`QuizSubmission`),
 `User` и `Course` (`CourseReview`), `Enrollment` и `Lesson` (`LessonProgress`).
 
@@ -271,7 +271,7 @@ private Course course;
 
 ## Каскады и удаление
 
-Принципы: [ADR-005](adr/ADR-005-delete-policy.md). Каскад ORM (`ALL` + `orphanRemoval`) - только по композиции
+Принципы: [ADR-005](adr/ADR-005-delete-policy.md). Каскад ORM (`ALL` + `orphanRemoval`) идёт только по композиции
 структуры курса; данные студентов не удаляются каскадом никогда.
 
 **Каскадится по структуре (ORM):**
@@ -288,7 +288,7 @@ private Course course;
 | `Notification` | `User` | уведомления удаляются вместе с получателем |
 | `LessonProgress` | `Enrollment` | отписка одним `DELETE`, а не N запросами; в `Enrollment.progress` каскада ORM нет |
 
-**Даёт 409 (проверка в сервисе; внешние ключи БД - страховка от гонки):**
+**Даёт 409 (проверка в сервисе; внешние ключи БД страхуют от гонки):**
 
 | Удаляем | Условие | Код |
 |---|---|---|
@@ -301,15 +301,15 @@ private Course course;
 | `User` | ведёт курсы либо есть записи, решения, попытки, отзывы | `USER_HAS_DATA` |
 | `Enrollment` (отписка) | статус `COMPLETED` (выдан сертификат) | `ENROLLMENT_COMPLETED` |
 
-**Удаляется без ограничений:** курс только со структурой (весь каскад выше); `Tag` - сервис сначала снимает его
-со всех курсов (`delete from course_tag where tag_id = ...`, так как `Tag` - обратная сторона связи), затем удаляет;
+**Удаляется без ограничений:** курс только со структурой (весь каскад выше); `Tag`: сервис сначала снимает его
+со всех курсов (`delete from course_tag where tag_id = ...`, так как `Tag` обратная сторона связи), затем удаляет;
 `User` без данных - вместе с профилем и уведомлениями (БД); `Enrollment` в статусе `ACTIVE` - вместе с прогрессом (БД).
 
 ## Уникальность
 
 Все `UNIQUE` заданы через `@UniqueConstraint(name = ...)`, а не `@Column(unique = true)`: иначе PostgreSQL сам
 назовёт ограничение (`users_email_key`), и преобразование нарушения в код ошибки по имени станет хрупким.
-Соответствие имени коду - `exception/ConstraintErrorCodes.java`; нарушение приходит как HTTP 409
+Соответствие имени коду задаёт `exception/ConstraintErrorCodes.java`; нарушение приходит как HTTP 409
 (`DataIntegrityViolationException` обрабатывает `GlobalExceptionHandler`), неизвестное имя даёт `CONSTRAINT_VIOLATION`.
 
 | Ограничение | Таблица (колонки) | Код ошибки 409 |
@@ -321,7 +321,7 @@ private Course course;
 | `uk_submission_assignment_student` | `submissions` (`assignment_id`, `student_id`) | `ALREADY_SUBMITTED` |
 | `uk_quiz_submission_attempt` | `quiz_submissions` (`quiz_id`, `student_id`, `attempt_no`) | `ATTEMPT_CONFLICT` |
 | `uk_course_review_student_course` | `course_reviews` (`course_id`, `student_id`) | `ALREADY_REVIEWED` |
-| `uk_lesson_progress_enrollment_lesson` | `lesson_progress` (`enrollment_id`, `lesson_id`) | `CONSTRAINT_VIOLATION`; повторная отметка урока - не ошибка: сервис проверяет заранее и возвращает 200 |
+| `uk_lesson_progress_enrollment_lesson` | `lesson_progress` (`enrollment_id`, `lesson_id`) | `CONSTRAINT_VIOLATION`; повторная отметка урока не ошибка: сервис проверяет заранее и возвращает 200 |
 | `uk_certificates_code` | `certificates` (`code`) | `CONSTRAINT_VIOLATION` |
 | без имени (создаёт Hibernate) | `modules` (`quiz_id`) | `CONSTRAINT_VIOLATION`; дубль отсекает сервис |
 | без имени (создаёт Hibernate) | `certificates` (`enrollment_id`) | `CONSTRAINT_VIOLATION`; повторное завершение записи сервис отклоняет кодом `ALREADY_COMPLETED` |
@@ -331,7 +331,7 @@ private Course course;
 (`uk<хеш>`). Поэтому две уникальности 1-1 по имени не маппятся, а коды дублей дают проверки в сервисах.
 
 Дополнительно: Hibernate 6.6 генерирует `CHECK` для `@Enumerated(STRING)` (`users_role_check ... IN (...)`).
-Новое значение перечисления при `ddl-auto=update` такое ограничение не обновит - в dev нужно пересоздать схему
+Новое значение перечисления при `ddl-auto=update` такое ограничение не обновит, поэтому в dev нужно пересоздать схему
 (`docker compose down -v`).
 
 ## Отличия от исходной диаграммы

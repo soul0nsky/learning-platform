@@ -8,8 +8,8 @@ import jakarta.validation.constraints.Size;
 import java.time.LocalDate;
 
 /**
- * Частичное обновление: {@code null} означает «не менять». {@code version} - версия курса, которую
- * клиент прочитал; при несовпадении с текущей обновление отклоняется.
+ * Частичное обновление: {@code null} означает «не менять». {@code version} задаёт версию курса,
+ * которую клиент прочитал; при несовпадении с текущей обновление отклоняется.
  */
 public record CourseUpdateRequest(
     @Pattern(regexp = ".*\\S.*", message = "не должно быть пустым") @Size(max = 200) String title,

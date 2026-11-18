@@ -18,7 +18,7 @@ import ru.mifi.learning.repository.TagRepository;
 import ru.mifi.learning.repository.UserRepository;
 
 /**
- * Поиск преподавателя и тегов по идентификаторам из запроса: нет записи - 404, не та роль - 422.
+ * Поиск преподавателя и тегов по идентификаторам из запроса: нет записи - 404, роль не та - 422.
  */
 @Component
 @RequiredArgsConstructor
