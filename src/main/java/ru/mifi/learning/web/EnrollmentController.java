@@ -51,6 +51,16 @@ public class EnrollmentController {
     return ResponseEntity.created(location).body(created);
   }
 
+  @Operation(summary = "Запись на курс (студент сам, преподаватель курса, администратор)")
+  @ApiResponse(responseCode = "200", description = "Запись найдена")
+  @ApiResponse(responseCode = "401", description = "Нет или неверный токен")
+  @ApiResponse(responseCode = "403", description = "Чужая запись без прав")
+  @ApiResponse(responseCode = "404", description = "Курс или запись не найдены")
+  @GetMapping("/api/courses/{courseId}/enrollments/{studentId}")
+  public EnrollmentResponse get(@PathVariable Long courseId, @PathVariable Long studentId) {
+    return enrollmentService.get(courseId, studentId);
+  }
+
   @Operation(summary = "Отписаться от курса (студент сам, преподаватель курса, администратор)")
   @ApiResponse(responseCode = "204", description = "Запись удалена вместе с прогрессом")
   @ApiResponse(responseCode = "401", description = "Нет или неверный токен")

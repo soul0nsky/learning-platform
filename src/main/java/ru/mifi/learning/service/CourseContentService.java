@@ -19,6 +19,8 @@ public interface CourseContentService {
 
   LessonResponse addLesson(Long moduleId, LessonRequest request);
 
+  ModuleResponse getModule(Long moduleId);
+
   LessonResponse getLesson(Long lessonId);
 
   LessonResponse updateLesson(Long lessonId, LessonUpdateRequest request);

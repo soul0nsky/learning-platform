@@ -45,6 +45,7 @@ class EnrollmentControllerIT extends AbstractEnrollmentIT {
     mockMvc
         .perform(post("/api/courses/{id}/enrollments", course.getId()).with(asUser(student)))
         .andExpect(status().isCreated())
+        .andDo(locationOpens(asUser(student)))
         .andExpect(
             header()
                 .string(

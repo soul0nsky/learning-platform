@@ -212,6 +212,7 @@ class QuizControllerIT extends QuizIntegrationTest {
             withJson(
                 post("/api/quizzes/{id}/questions", quizId), asUser(teacher), MULTIPLE_QUESTION))
         .andExpect(status().isCreated())
+        .andDo(locationOpens(asUser(teacher)))
         .andExpect(header().string("Location", containsString("/api/questions/")))
         .andExpect(jsonPath("$.type").value("MULTIPLE_CHOICE"))
         .andExpect(jsonPath("$.points").value(2))

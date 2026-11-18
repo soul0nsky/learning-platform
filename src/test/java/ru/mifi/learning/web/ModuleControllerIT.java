@@ -36,6 +36,7 @@ class ModuleControllerIT extends CourseContentIntegrationTest {
                 asUser(teacher),
                 "{\"title\":\" Новый модуль \",\"description\":\"Описание\"}"))
         .andExpect(status().isCreated())
+        .andDo(locationOpens(asUser(teacher)))
         .andExpect(header().string("Location", containsString("/api/modules/")))
         .andExpect(jsonPath("$.courseId").value(course.getId()))
         .andExpect(jsonPath("$.title").value("Новый модуль"))

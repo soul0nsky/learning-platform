@@ -38,6 +38,7 @@ class CategoryControllerIT extends CourseContentIntegrationTest {
     mockMvc
         .perform(withJson(post("/api/categories"), asUser(admin), "{\"name\":\"  DevOps \"}"))
         .andExpect(status().isCreated())
+        .andDo(locationOpens(asUser(admin)))
         .andExpect(header().string("Location", containsString("/api/categories/")))
         .andExpect(jsonPath("$.name").value("DevOps"));
   }

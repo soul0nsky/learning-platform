@@ -24,9 +24,14 @@ public class SecurityConfig {
     "/api/courses",
     "/api/courses/{id}",
     "/api/courses/{id}/reviews",
+    "/api/reviews/{id}",
     "/api/lessons/{id}",
+    "/api/modules/{id}",
     "/api/categories",
-    "/api/tags"
+    "/api/categories/{id}",
+    "/api/tags",
+    "/api/tags/{id}",
+    "/error"
   };
 
   private static final String[] PUBLIC_ANY = {

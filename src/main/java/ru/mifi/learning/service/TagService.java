@@ -8,6 +8,8 @@ public interface TagService {
 
   List<TagResponse> list();
 
+  TagResponse get(Long id);
+
   TagResponse create(TagRequest request);
 
   /** Тег снимается со всех курсов и удаляется. */

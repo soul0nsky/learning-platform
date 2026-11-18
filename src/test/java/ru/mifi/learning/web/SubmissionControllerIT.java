@@ -38,6 +38,7 @@ class SubmissionControllerIT extends AssignmentIntegrationTest {
             withJson(
                 post("/api/assignments/{id}/submissions", assignmentId), asUser(student), CONTENT))
         .andExpect(status().isCreated())
+        .andDo(locationOpens(asUser(student)))
         .andExpect(jsonPath("$.assignmentId").value(assignmentId))
         .andExpect(jsonPath("$.assignmentTitle").value("Assignment 0.0"))
         .andExpect(jsonPath("$.studentId").value(student.getId()))

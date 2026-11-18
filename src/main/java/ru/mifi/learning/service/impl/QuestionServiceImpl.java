@@ -95,4 +95,10 @@ public class QuestionServiceImpl implements QuestionService {
   private int nextPosition(Quiz quiz) {
     return quiz.getQuestions().stream().mapToInt(Question::getPosition).max().orElse(-1) + 1;
   }
+
+  @Override
+  @Transactional(readOnly = true)
+  public QuestionResponse getQuestion(Long questionId) {
+    return mapper.toResponse(findForAuthor(questionId));
+  }
 }

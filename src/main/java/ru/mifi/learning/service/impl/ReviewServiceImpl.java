@@ -71,6 +71,12 @@ public class ReviewServiceImpl implements ReviewService {
   }
 
   @Override
+  @Transactional(readOnly = true)
+  public ReviewResponse get(Long reviewId) {
+    return mapper.toResponse(findOrThrow(reviewRepository, reviewId, "Review"));
+  }
+
+  @Override
   @Transactional
   public void delete(Long reviewId) {
     CourseReview review = findOrThrow(reviewRepository, reviewId, "Review");

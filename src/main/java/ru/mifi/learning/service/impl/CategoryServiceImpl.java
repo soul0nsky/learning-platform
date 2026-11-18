@@ -28,6 +28,12 @@ public class CategoryServiceImpl implements CategoryService {
 
   @Override
   @Transactional(readOnly = true)
+  public CategoryResponse get(Long id) {
+    return categoryMapper.toResponse(findOrThrow(categoryRepository, id, "Category"));
+  }
+
+  @Override
+  @Transactional(readOnly = true)
   public List<CategoryResponse> list() {
     return categoryRepository.findAll(Sort.by("name")).stream()
         .map(categoryMapper::toResponse)

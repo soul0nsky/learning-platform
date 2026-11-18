@@ -49,6 +49,7 @@ class ReviewControllerIT extends CourseContentIntegrationTest {
                 withJson(
                     post("/api/courses/{id}/reviews", course.getId()), asUser(student), REVIEW))
             .andExpect(status().isCreated())
+            .andDo(locationOpens(asUser(student)))
             .andExpect(jsonPath("$.courseId").value(course.getId()))
             .andExpect(jsonPath("$.rating").value(5))
             .andExpect(jsonPath("$.comment").value("Отличный курс"))

@@ -31,6 +31,16 @@ public class SubmissionController {
 
   private final SubmissionService submissionService;
 
+  @Operation(summary = "Решение по id (автор, преподаватель курса, администратор)")
+  @ApiResponse(responseCode = "200", description = "Решение найдено")
+  @ApiResponse(responseCode = "401", description = "Нет или неверный токен")
+  @ApiResponse(responseCode = "403", description = "Чужое решение")
+  @ApiResponse(responseCode = "404", description = "Решение не найдено")
+  @GetMapping("/api/submissions/{id}")
+  public SubmissionResponse get(@PathVariable Long id) {
+    return submissionService.get(id);
+  }
+
   @Operation(summary = "Оценить решение (преподаватель курса, администратор)")
   @ApiResponse(responseCode = "200", description = "Решение оценено, статус GRADED")
   @ApiResponse(responseCode = "400", description = "Оценка вне диапазона (SCORE_OUT_OF_RANGE)")

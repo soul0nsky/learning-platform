@@ -37,6 +37,7 @@ class TagControllerIT extends CourseContentIntegrationTest {
     mockMvc
         .perform(withJson(post("/api/tags"), asUser(teacher), "{\"name\":\"jpa\"}"))
         .andExpect(status().isCreated())
+        .andDo(locationOpens(asUser(teacher)))
         .andExpect(header().string("Location", containsString("/api/tags/")))
         .andExpect(jsonPath("$.name").value("jpa"));
     mockMvc

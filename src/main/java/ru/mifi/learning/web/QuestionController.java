@@ -8,6 +8,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -22,6 +23,17 @@ import ru.mifi.learning.service.QuestionService;
 public class QuestionController {
 
   private final QuestionService questionService;
+
+  @Operation(summary = "Вопрос с верными ответами (преподаватель курса, администратор)")
+  @ApiResponse(responseCode = "200", description = "Вопрос найден")
+  @ApiResponse(responseCode = "401", description = "Нет или неверный токен")
+  @ApiResponse(responseCode = "403", description = "Чужой курс")
+  @ApiResponse(responseCode = "404", description = "Вопрос не найден")
+  @PreAuthorize("hasAnyRole('TEACHER', 'ADMIN')")
+  @GetMapping("/api/questions/{id}")
+  public QuestionResponse getQuestion(@PathVariable Long id) {
+    return questionService.getQuestion(id);
+  }
 
   @Operation(summary = "Изменить вопрос (преподаватель курса, администратор)")
   @ApiResponse(responseCode = "200", description = "Вопрос обновлён")

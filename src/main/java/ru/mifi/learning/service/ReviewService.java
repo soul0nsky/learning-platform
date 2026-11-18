@@ -12,6 +12,8 @@ public interface ReviewService {
 
   PageResponse<ReviewResponse> reviewsOf(Long courseId, Pageable pageable);
 
+  ReviewResponse get(Long reviewId);
+
   /** Удаляет отзыв: автор или администратор. */
   void delete(Long reviewId);
 }

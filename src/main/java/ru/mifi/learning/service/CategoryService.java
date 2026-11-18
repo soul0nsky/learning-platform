@@ -8,6 +8,8 @@ public interface CategoryService {
 
   List<CategoryResponse> list();
 
+  CategoryResponse get(Long id);
+
   CategoryResponse create(CategoryRequest request);
 
   CategoryResponse update(Long id, CategoryRequest request);

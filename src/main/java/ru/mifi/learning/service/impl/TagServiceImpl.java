@@ -26,6 +26,12 @@ public class TagServiceImpl implements TagService {
 
   @Override
   @Transactional(readOnly = true)
+  public TagResponse get(Long id) {
+    return tagMapper.toResponse(findOrThrow(tagRepository, id, "Tag"));
+  }
+
+  @Override
+  @Transactional(readOnly = true)
   public List<TagResponse> list() {
     return tagRepository.findAll(Sort.by("name")).stream().map(tagMapper::toResponse).toList();
   }

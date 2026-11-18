@@ -63,6 +63,14 @@ public class ReviewController {
     return ResponseEntity.created(URI.create("/api/reviews/" + created.id())).body(created);
   }
 
+  @Operation(summary = "Отзыв по id (открыт всем, как список отзывов курса)")
+  @ApiResponse(responseCode = "200", description = "Отзыв найден")
+  @ApiResponse(responseCode = "404", description = "Отзыв не найден")
+  @GetMapping("/api/reviews/{id}")
+  public ReviewResponse get(@PathVariable Long id) {
+    return reviewService.get(id);
+  }
+
   @Operation(summary = "Удалить отзыв (автор, администратор)")
   @ApiResponse(responseCode = "204", description = "Отзыв удалён")
   @ApiResponse(responseCode = "401", description = "Нет или неверный токен")

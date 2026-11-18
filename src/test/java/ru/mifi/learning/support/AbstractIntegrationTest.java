@@ -1,5 +1,6 @@
 package ru.mifi.learning.support;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
 
 import java.util.List;
@@ -12,6 +13,7 @@ import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.ResultHandler;
 import org.springframework.test.web.servlet.request.RequestPostProcessor;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -78,6 +80,21 @@ public abstract class AbstractIntegrationTest implements PostgresContainer {
   }
 
   /** Токен как после проверки подписи: {@code sub} и роль заданы явно, конвертер не участвует. */
+  /** Адрес из заголовка Location ответа 201 открывается GET'ом с теми же правами: 200. */
+  protected ResultHandler locationOpens(RequestPostProcessor auth) {
+    return result -> {
+      String location = result.getResponse().getHeader("Location");
+      assertThat(location).as("Location").isNotBlank();
+      mockMvc
+          .perform(
+              org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get(
+                      java.net.URI.create(location).getPath())
+                  .with(auth))
+          .andExpect(
+              org.springframework.test.web.servlet.result.MockMvcResultMatchers.status().isOk());
+    };
+  }
+
   protected static RequestPostProcessor asUser(User user) {
     return jwt()
         .jwt(token -> token.subject(String.valueOf(user.getId())))

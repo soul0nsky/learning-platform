@@ -37,6 +37,14 @@ public class CategoryController {
     return categoryService.list();
   }
 
+  @Operation(summary = "Категория по id (открыт всем)")
+  @ApiResponse(responseCode = "200", description = "Категория найдена")
+  @ApiResponse(responseCode = "404", description = "Категория не найдена")
+  @GetMapping("/{id}")
+  public CategoryResponse get(@PathVariable Long id) {
+    return categoryService.get(id);
+  }
+
   @Operation(summary = "Создать категорию (администратор)")
   @ApiResponse(responseCode = "201", description = "Категория создана")
   @ApiResponse(responseCode = "400", description = "Пустое или слишком длинное имя")

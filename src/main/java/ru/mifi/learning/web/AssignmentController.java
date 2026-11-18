@@ -122,8 +122,8 @@ public class AssignmentController {
     SubmissionResponse created = submissionService.submit(id, request.content());
     URI location =
         ServletUriComponentsBuilder.fromCurrentContextPath()
-            .path("/api/assignments/{id}/submissions")
-            .buildAndExpand(id)
+            .path("/api/submissions/{id}")
+            .buildAndExpand(created.id())
             .toUri();
     return ResponseEntity.created(location).body(created);
   }

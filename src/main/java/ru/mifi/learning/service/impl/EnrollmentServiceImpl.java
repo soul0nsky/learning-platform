@@ -70,16 +70,15 @@ public class EnrollmentServiceImpl implements EnrollmentService {
   }
 
   @Override
+  @Transactional(readOnly = true)
+  public EnrollmentResponse get(Long courseId, Long studentId) {
+    return enrollmentMapper.toResponse(findOwnOrManaged(courseId, studentId));
+  }
+
+  @Override
   @Transactional
   public void unenroll(Long courseId, Long studentId) {
-    Course course = findOrThrow(courseRepository, courseId, "Course");
-    if (!currentUser.id().equals(studentId)) {
-      accessPolicy.requireCourseTeacherOrAdmin(course);
-    }
-    Enrollment enrollment =
-        enrollmentRepository
-            .findByStudentIdAndCourseId(studentId, courseId)
-            .orElseThrow(() -> new NotFoundException("Enrollment", studentId + "/" + courseId));
+    Enrollment enrollment = findOwnOrManaged(courseId, studentId);
     if (enrollment.getStatus() == EnrollmentStatus.COMPLETED) {
       throw new ConflictException(
           "ENROLLMENT_COMPLETED", "Курс уже завершён, отписаться от него нельзя");
@@ -125,5 +124,18 @@ public class EnrollmentServiceImpl implements EnrollmentService {
   private ConflictException alreadyEnrolled(Long studentId, Long courseId) {
     return new ConflictException(
         "ALREADY_ENROLLED", "Студент " + studentId + " уже записан на курс " + courseId);
+  }
+
+  /** Запись по паре курс-студент; чужую запись видят только преподаватель курса и администратор. */
+  private Enrollment findOwnOrManaged(Long courseId, Long studentId) {
+    Course course = findOrThrow(courseRepository, courseId, "Course");
+    if (!currentUser.id().equals(studentId)) {
+      accessPolicy.requireCourseTeacherOrAdmin(course);
+    }
+    Enrollment enrollment =
+        enrollmentRepository
+            .findByStudentIdAndCourseId(studentId, courseId)
+            .orElseThrow(() -> new NotFoundException("Enrollment", studentId + "/" + courseId));
+    return enrollment;
   }
 }

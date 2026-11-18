@@ -9,6 +9,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -46,6 +47,14 @@ public class ModuleController {
             .buildAndExpand(created.id())
             .toUri();
     return ResponseEntity.created(location).body(created);
+  }
+
+  @Operation(summary = "Модуль по id (открыт всем, как структура курса)")
+  @ApiResponse(responseCode = "200", description = "Модуль найден")
+  @ApiResponse(responseCode = "404", description = "Модуль не найден")
+  @GetMapping("/api/modules/{id}")
+  public ModuleResponse getModule(@PathVariable Long id) {
+    return contentService.getModule(id);
   }
 
   @Operation(summary = "Изменить модуль (преподаватель курса, администратор)")

@@ -17,6 +17,9 @@ public interface EnrollmentService {
    */
   EnrollmentResponse enrollStudent(Long courseId, Long studentId);
 
+  /** Запись студента на курс: видят сам студент, преподаватель курса и администратор. */
+  EnrollmentResponse get(Long courseId, Long studentId);
+
   /** Отписка: студент отписывает себя, преподаватель курса и администратор любого. */
   void unenroll(Long courseId, Long studentId);
 

@@ -100,6 +100,12 @@ public class CourseContentServiceImpl implements CourseContentService {
 
   @Override
   @Transactional(readOnly = true)
+  public ModuleResponse getModule(Long moduleId) {
+    return courseMapper.toModuleResponse(findModule(moduleId));
+  }
+
+  @Override
+  @Transactional(readOnly = true)
   public LessonResponse getLesson(Long lessonId) {
     return courseMapper.toLessonResponse(findLesson(lessonId));
   }

@@ -36,6 +36,14 @@ public class TagController {
     return tagService.list();
   }
 
+  @Operation(summary = "Тег по id (открыт всем)")
+  @ApiResponse(responseCode = "200", description = "Тег найден")
+  @ApiResponse(responseCode = "404", description = "Тег не найден")
+  @GetMapping("/{id}")
+  public TagResponse get(@PathVariable Long id) {
+    return tagService.get(id);
+  }
+
   @Operation(summary = "Создать тег (преподаватель, администратор)")
   @ApiResponse(responseCode = "201", description = "Тег создан")
   @ApiResponse(responseCode = "400", description = "Пустое или слишком длинное имя")

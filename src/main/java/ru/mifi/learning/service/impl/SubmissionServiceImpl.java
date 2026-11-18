@@ -109,4 +109,17 @@ public class SubmissionServiceImpl implements SubmissionService {
     Page<Submission> page = submissionRepository.findByStudentId(userId, pageable);
     return PageResponse.of(page.map(mapper::toResponse));
   }
+
+  @Override
+  @Transactional(readOnly = true)
+  public SubmissionResponse get(Long submissionId) {
+    Submission submission =
+        submissionRepository
+            .findWithCourseById(submissionId)
+            .orElseThrow(() -> new NotFoundException("Submission", submissionId));
+    if (!submission.getStudent().getId().equals(currentUser.id())) {
+      accessPolicy.requireCourseTeacherOrAdmin(access.courseOf(submission.getAssignment()));
+    }
+    return mapper.toResponse(submission);
+  }
 }
