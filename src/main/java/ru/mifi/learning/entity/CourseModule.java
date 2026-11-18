@@ -79,11 +79,6 @@ public class CourseModule extends BaseEntity {
     lesson.setModule(this);
   }
 
-  public void removeLesson(Lesson lesson) {
-    lessons.remove(lesson);
-    lesson.setModule(null);
-  }
-
   public void setQuiz(Quiz quiz) {
     this.quiz = quiz;
   }

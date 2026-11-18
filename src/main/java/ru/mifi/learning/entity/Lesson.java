@@ -70,9 +70,4 @@ public class Lesson extends BaseEntity {
     assignments.add(assignment);
     assignment.setLesson(this);
   }
-
-  public void removeAssignment(Assignment assignment) {
-    assignments.remove(assignment);
-    assignment.setLesson(null);
-  }
 }

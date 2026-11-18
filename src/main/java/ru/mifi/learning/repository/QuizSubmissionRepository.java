@@ -13,12 +13,6 @@ public interface QuizSubmissionRepository extends JpaRepository<QuizSubmission, 
 
   long countByQuizIdAndStudentId(Long quizId, Long studentId);
 
-  @EntityGraph(attributePaths = {"student"})
-  List<QuizSubmission> findByQuizIdOrderByTakenAtDesc(Long quizId);
-
-  @EntityGraph(attributePaths = {"quiz"})
-  List<QuizSubmission> findByStudentIdOrderByTakenAtDesc(Long studentId);
-
   /** Страница попыток теста; студент грузится тем же запросом, без N+1. */
   @EntityGraph(attributePaths = {"student"})
   Page<QuizSubmission> findByQuizId(Long quizId, Pageable pageable);

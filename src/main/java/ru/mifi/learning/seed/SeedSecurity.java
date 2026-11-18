@@ -12,7 +12,7 @@ import org.springframework.security.oauth2.server.resource.authentication.JwtAut
 import org.springframework.stereotype.Component;
 import ru.mifi.learning.dto.UserResponse;
 import ru.mifi.learning.entity.Role;
-import ru.mifi.learning.entity.User;
+import ru.mifi.learning.security.JwtConfig;
 
 /**
  * Выполняет действие от имени пользователя без HTTP-запроса. Сервисы читают id и роль из {@code
@@ -22,8 +22,6 @@ import ru.mifi.learning.entity.User;
 @Component
 public class SeedSecurity {
 
-  private static final String ROLES_CLAIM = "roles";
-  private static final String ROLE_PREFIX = "ROLE_";
   private static final Duration TOKEN_TTL = Duration.ofMinutes(5);
 
   public <T> T runAs(UserResponse user, Supplier<T> action) {
@@ -32,14 +30,6 @@ public class SeedSecurity {
 
   public void runAs(UserResponse user, Runnable action) {
     runAs(user.id(), user.role(), action);
-  }
-
-  public <T> T runAs(User user, Supplier<T> action) {
-    return runAs(user.getId(), user.getRole(), action);
-  }
-
-  public void runAs(User user, Runnable action) {
-    runAs(user.getId(), user.getRole(), action);
   }
 
   private void runAs(Long id, Role role, Runnable action) {
@@ -57,7 +47,8 @@ public class SeedSecurity {
     SecurityContext context = SecurityContextHolder.createEmptyContext();
     context.setAuthentication(
         new JwtAuthenticationToken(
-            tokenOf(id, role), List.of(new SimpleGrantedAuthority(ROLE_PREFIX + role.name()))));
+            tokenOf(id, role),
+            List.of(new SimpleGrantedAuthority(JwtConfig.ROLE_PREFIX + role.name()))));
     SecurityContextHolder.setContext(context);
     try {
       return action.get();
@@ -75,7 +66,7 @@ public class SeedSecurity {
     return Jwt.withTokenValue("seed")
         .header("alg", "none")
         .subject(String.valueOf(id))
-        .claim(ROLES_CLAIM, List.of(role.name()))
+        .claim(JwtConfig.ROLES_CLAIM, List.of(role.name()))
         .issuedAt(now)
         .expiresAt(now.plus(TOKEN_TTL))
         .build();

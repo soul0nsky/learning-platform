@@ -39,7 +39,6 @@ public class SecurityConfig {
   };
 
   private final RestAuthenticationEntryPoint entryPoint;
-  private final RestAccessDeniedHandler accessDeniedHandler;
 
   @Bean
   public SecurityFilterChain securityFilterChain(
@@ -51,13 +50,8 @@ public class SecurityConfig {
             oauth ->
                 oauth
                     .jwt(jwt -> jwt.jwtAuthenticationConverter(converter))
-                    .authenticationEntryPoint(entryPoint)
-                    .accessDeniedHandler(accessDeniedHandler))
-        .exceptionHandling(
-            handling ->
-                handling
-                    .authenticationEntryPoint(entryPoint)
-                    .accessDeniedHandler(accessDeniedHandler))
+                    .authenticationEntryPoint(entryPoint))
+        .exceptionHandling(handling -> handling.authenticationEntryPoint(entryPoint))
         .build();
   }
 

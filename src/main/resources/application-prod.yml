@@ -2,9 +2,6 @@ spring:
   jpa:
     hibernate:
       ddl-auto: ${DDL_AUTO:validate}
-    properties:
-      hibernate:
-        generate_statistics: false
 
 app:
   seed:

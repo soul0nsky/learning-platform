@@ -3,7 +3,6 @@ spring:
     properties:
       hibernate:
         format_sql: true
-        generate_statistics: false
 
 app:
   seed:

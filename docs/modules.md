@@ -70,7 +70,6 @@ JWT-аутентификация и авторизация поверх Spring S
 | `CurrentUser` | Id и роль текущего пользователя из `JwtAuthenticationToken`; на анониме бросает `UnauthorizedException` (401), а не NPE |
 | `AccessPolicy` | Правила «чей ресурс», которым нужна БД: `requireSelfOrAdmin`, `requireCourseTeacherOrAdmin` (403 `NOT_COURSE_TEACHER`), `requireEnrolled` (403 `NOT_ENROLLED`) |
 | `RestAuthenticationEntryPoint` | 401 в формате `ErrorDto` для неаутентифицированных запросов |
-| `RestAccessDeniedHandler` | 403 в формате `ErrorDto` для отказов на уровне фильтров |
 | `SecurityErrorWriter` | Пишет `ErrorDto` в `HttpServletResponse` напрямую: фильтры работают до контроллеров и `@RestControllerAdvice` их не видит |
 
 - Один секрет HS256 на выпуск и проверку, потому что токены выдаёт и проверяет одно приложение (ADR-006).
@@ -154,7 +153,7 @@ Spring Data JPA: по одному интерфейсу на сущность (`
 | `QuizSubmissionRepository` | Счётчик попыток, страницы попыток теста/студента, `exists*` по тесту, модулю и курсу, лучшие проценты студента по курсу |
 | `EnrollmentRepository` | Запись по студенту и курсу, страницы, граф с курсом и преподавателем; проекции `findStudentsOfCourse` и `findCoursesOfStudent` с прогрессом подзапросами в `SELECT` |
 | `LessonProgressRepository` | Проверка «урок пройден», число уроков курса, принадлежность урока курсу |
-| `CertificateRepository` | Поиск по записи и по коду; проекция сертификатов студента в `CertificateResponse` |
+| `CertificateRepository` | Поиск по записи; проекция сертификатов студента в `CertificateResponse` |
 | `CourseReviewRepository` | Проверка дубля отзыва, страница отзывов с автором в графе |
 | `NotificationRepository` | Страницы уведомлений получателя (все/непрочитанные), поиск «своего» уведомления, счётчик непрочитанных, id студентов курса |
 | `CategoryRepository`, `TagRepository` | Проверка занятости имени; для тегов нативный `delete from course_tag` (`detachFromCourses`), так как со стороны тега Hibernate связующие строки не чистит |

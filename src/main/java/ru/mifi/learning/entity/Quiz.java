@@ -65,9 +65,4 @@ public class Quiz extends BaseEntity {
     questions.add(question);
     question.setQuiz(this);
   }
-
-  public void removeQuestion(Question question) {
-    questions.remove(question);
-    question.setQuiz(null);
-  }
 }

@@ -76,9 +76,4 @@ public class Question extends BaseEntity {
     options.add(option);
     option.setQuestion(this);
   }
-
-  public void removeOption(AnswerOption option) {
-    options.remove(option);
-    option.setQuestion(null);
-  }
 }

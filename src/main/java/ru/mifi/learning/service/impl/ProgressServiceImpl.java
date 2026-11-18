@@ -156,6 +156,9 @@ public class ProgressServiceImpl implements ProgressService {
     return certificateRepository
         .findByEnrollmentId(enrollmentId)
         .map(certificateMapper::toResponse)
-        .orElseThrow(() -> new NotFoundException("Certificate", enrollmentId));
+        .orElseThrow(
+            () ->
+                NotFoundException.withMessage(
+                    "Certificate", "У записи " + enrollmentId + " ещё нет сертификата"));
   }
 }
