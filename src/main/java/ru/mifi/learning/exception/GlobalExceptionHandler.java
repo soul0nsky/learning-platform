@@ -8,6 +8,7 @@ import static ru.mifi.learning.exception.ErrorResponses.validationFailed;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.ConstraintViolationException;
+import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 import lombok.extern.slf4j.Slf4j;
@@ -24,6 +25,8 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.validation.BindingResult;
+import org.springframework.web.HttpMediaTypeNotAcceptableException;
+import org.springframework.web.HttpMediaTypeNotSupportedException;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.MissingServletRequestParameterException;
@@ -147,9 +150,30 @@ public class GlobalExceptionHandler {
         request);
   }
 
+  @ExceptionHandler(HttpMediaTypeNotSupportedException.class)
+  public ResponseEntity<ErrorDto> handleMediaTypeNotSupported(
+      HttpMediaTypeNotSupportedException ex, HttpServletRequest request) {
+    return body(
+        HttpStatus.UNSUPPORTED_MEDIA_TYPE,
+        "UNSUPPORTED_MEDIA_TYPE",
+        "Тело запроса принимается только в формате application/json",
+        request);
+  }
+
+  /** Клиент не принимает JSON, поэтому тело ошибки отдать нельзя: только статус 406. */
+  @ExceptionHandler(HttpMediaTypeNotAcceptableException.class)
+  public ResponseEntity<Void> handleMediaTypeNotAcceptable(HttpMediaTypeNotAcceptableException ex) {
+    return ResponseEntity.status(HttpStatus.NOT_ACCEPTABLE).build();
+  }
+
   @ExceptionHandler(DataIntegrityViolationException.class)
   public ResponseEntity<ErrorDto> handleDataIntegrity(
       DataIntegrityViolationException ex, HttpServletRequest request) {
+    if (isDataException(ex)) {
+      log.warn("invalid data rejected by database path={}", path(request));
+      return body(
+          HttpStatus.BAD_REQUEST, "INVALID_DATA", "Значение не подходит для хранения", request);
+    }
     String code = ConstraintErrorCodes.codeFor(ex);
     log.warn("constraint violation rejected by database: code={} path={}", code, path(request));
     return body(
@@ -172,5 +196,15 @@ public class GlobalExceptionHandler {
     log.error("unexpected error path={}", path(request), ex);
     return body(
         HttpStatus.INTERNAL_SERVER_ERROR, "INTERNAL_ERROR", "Внутренняя ошибка сервера", request);
+  }
+
+  /** SQLSTATE класса 22 означает ошибку данных (длина, переполнение, недопустимый байт). */
+  private static boolean isDataException(Throwable ex) {
+    for (Throwable t = ex; t != null; t = t.getCause()) {
+      if (t instanceof SQLException sql && sql.getSQLState() != null) {
+        return sql.getSQLState().startsWith("22");
+      }
+    }
+    return false;
   }
 }

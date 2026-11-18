@@ -13,6 +13,10 @@ spring:
     open-in-view: false
     hibernate:
       ddl-auto: ${DDL_AUTO:update}
+  web:
+    # сообщения Bean Validation по-русски независимо от Accept-Language клиента
+    locale: ru
+    locale-resolver: fixed
 
 app:
   jwt:

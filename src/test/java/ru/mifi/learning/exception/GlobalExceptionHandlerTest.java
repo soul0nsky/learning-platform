@@ -69,6 +69,35 @@ class GlobalExceptionHandlerTest {
   }
 
   @Test
+  @DisplayName("тело не в JSON возвращает 415 UNSUPPORTED_MEDIA_TYPE, а не 500")
+  void nonJsonBody_returns415() throws Exception {
+    // act + assert
+    mockMvc
+        .perform(post("/test/body").contentType(MediaType.TEXT_PLAIN).content("title=x"))
+        .andExpect(status().isUnsupportedMediaType())
+        .andExpect(jsonPath("$.error").value("UNSUPPORTED_MEDIA_TYPE"));
+  }
+
+  @Test
+  @DisplayName("клиент не принимает JSON: 406 без тела, а не 500")
+  void notAcceptable_returns406() throws Exception {
+    // act + assert
+    mockMvc
+        .perform(get("/test/json").accept(MediaType.APPLICATION_XML))
+        .andExpect(status().isNotAcceptable());
+  }
+
+  @Test
+  @DisplayName("ошибка данных из БД (SQLSTATE класса 22) возвращает 400 INVALID_DATA, а не 409")
+  void dataException_returns400() throws Exception {
+    // act + assert
+    mockMvc
+        .perform(get("/test/data-error"))
+        .andExpect(status().isBadRequest())
+        .andExpect(jsonPath("$.error").value("INVALID_DATA"));
+  }
+
+  @Test
   @DisplayName("битый JSON возвращает 400 MALFORMED_REQUEST")
   void malformedJson_returns400() throws Exception {
     mockMvc
@@ -224,7 +253,14 @@ class GlobalExceptionHandlerTest {
             .getContentAsString();
 
     // assert
-    assertThat(json).doesNotContain("secret detail", "NullPointer", "RuntimeException", "at ru.");
+    assertThat(json)
+        .doesNotContain(
+            "secret detail",
+            "IllegalStateException",
+            "RuntimeException",
+            "Exception",
+            "java.",
+            "at ru.");
   }
 
   record Payload(@NotBlank String title) {}
@@ -279,6 +315,17 @@ class GlobalExceptionHandlerTest {
           "could not execute statement",
           new org.hibernate.exception.ConstraintViolationException(
               "duplicate", sql, "insert ...", name));
+    }
+
+    @GetMapping("/test/json")
+    Payload json() {
+      return new Payload("x");
+    }
+
+    @GetMapping("/test/data-error")
+    String dataError() {
+      SQLException sql = new SQLException("invalid byte sequence", "22021");
+      throw new DataIntegrityViolationException("could not execute statement", sql);
     }
 
     @GetMapping("/test/stale")
