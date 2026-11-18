@@ -4,6 +4,7 @@ import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
+import jakarta.persistence.Index;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
@@ -20,7 +21,9 @@ import lombok.Setter;
 import org.hibernate.validator.constraints.URL;
 
 @Entity
-@Table(name = "lessons")
+@Table(
+    indexes = {@Index(name = "ix_lessons_module_id", columnList = "module_id")},
+    name = "lessons")
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class Lesson extends BaseEntity {

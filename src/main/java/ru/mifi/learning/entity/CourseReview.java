@@ -3,6 +3,7 @@ package ru.mifi.learning.entity;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
+import jakarta.persistence.Index;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
@@ -18,6 +19,7 @@ import lombok.Setter;
 
 @Entity
 @Table(
+    indexes = {@Index(name = "ix_course_reviews_student_id", columnList = "student_id")},
     name = "course_reviews",
     uniqueConstraints =
         @UniqueConstraint(

@@ -4,6 +4,7 @@ import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
+import jakarta.persistence.Index;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.JoinTable;
 import jakarta.persistence.ManyToMany;
@@ -29,7 +30,12 @@ import lombok.Setter;
 import org.hibernate.Hibernate;
 
 @Entity
-@Table(name = "courses")
+@Table(
+    indexes = {
+      @Index(name = "ix_courses_category_id", columnList = "category_id"),
+      @Index(name = "ix_courses_teacher_id", columnList = "teacher_id")
+    },
+    name = "courses")
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class Course extends BaseEntity {
@@ -84,7 +90,8 @@ public class Course extends BaseEntity {
   @JoinTable(
       name = "course_tag",
       joinColumns = @JoinColumn(name = "course_id"),
-      inverseJoinColumns = @JoinColumn(name = "tag_id"))
+      inverseJoinColumns = @JoinColumn(name = "tag_id"),
+      indexes = @Index(name = "ix_course_tag_tag_id", columnList = "tag_id"))
   private Set<Tag> tags = new HashSet<>();
 
   @OneToMany(mappedBy = "course", fetch = FetchType.LAZY)

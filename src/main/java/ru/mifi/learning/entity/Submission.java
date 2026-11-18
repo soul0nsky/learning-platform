@@ -5,6 +5,7 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.FetchType;
+import jakarta.persistence.Index;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
@@ -20,6 +21,7 @@ import lombok.Setter;
 /** Решение студента: связь многие-ко-многим между User и Assignment, оформленная сущностью. */
 @Entity
 @Table(
+    indexes = {@Index(name = "ix_submissions_student_id", columnList = "student_id")},
     name = "submissions",
     uniqueConstraints =
         @UniqueConstraint(

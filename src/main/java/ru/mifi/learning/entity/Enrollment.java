@@ -5,6 +5,7 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.FetchType;
+import jakarta.persistence.Index;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
@@ -21,6 +22,7 @@ import lombok.NoArgsConstructor;
 /** Запись студента на курс: связь многие-ко-многим между User и Course, оформленная сущностью. */
 @Entity
 @Table(
+    indexes = {@Index(name = "ix_enrollments_course_id", columnList = "course_id")},
     name = "enrollments",
     uniqueConstraints =
         @UniqueConstraint(

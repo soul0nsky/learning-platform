@@ -2,6 +2,7 @@ package ru.mifi.learning.entity;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.ManyToMany;
 import jakarta.persistence.Table;
 import jakarta.persistence.UniqueConstraint;
@@ -29,7 +30,7 @@ public class Tag extends BaseEntity {
   private String name;
 
   /** Обратная сторона; связью владеет {@link Course#getTags()}. */
-  @ManyToMany(mappedBy = "tags")
+  @ManyToMany(mappedBy = "tags", fetch = FetchType.LAZY)
   private Set<Course> courses = new HashSet<>();
 
   public Tag(String name) {

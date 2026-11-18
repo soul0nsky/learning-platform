@@ -4,6 +4,7 @@ import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 import jakarta.persistence.UniqueConstraint;
@@ -54,19 +55,19 @@ public class User extends BaseEntity {
   @Column(nullable = false, length = 32)
   private Role role;
 
-  @OneToMany(mappedBy = "teacher")
+  @OneToMany(mappedBy = "teacher", fetch = FetchType.LAZY)
   private List<Course> coursesTaught = new ArrayList<>();
 
-  @OneToMany(mappedBy = "student")
+  @OneToMany(mappedBy = "student", fetch = FetchType.LAZY)
   private List<Enrollment> enrollments = new ArrayList<>();
 
-  @OneToMany(mappedBy = "student")
+  @OneToMany(mappedBy = "student", fetch = FetchType.LAZY)
   private List<Submission> submissions = new ArrayList<>();
 
-  @OneToMany(mappedBy = "student")
+  @OneToMany(mappedBy = "student", fetch = FetchType.LAZY)
   private List<QuizSubmission> quizSubmissions = new ArrayList<>();
 
-  @OneToMany(mappedBy = "student")
+  @OneToMany(mappedBy = "student", fetch = FetchType.LAZY)
   private List<CourseReview> reviews = new ArrayList<>();
 
   public User(String name, String email, String passwordHash, Role role) {

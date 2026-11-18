@@ -5,6 +5,7 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.FetchType;
+import jakarta.persistence.Index;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
@@ -19,7 +20,9 @@ import org.hibernate.annotations.OnDeleteAction;
 
 /** Уведомление пользователя; пропадает вместе с пользователем средствами базы. */
 @Entity
-@Table(name = "notifications")
+@Table(
+    indexes = {@Index(name = "ix_notifications_user_id", columnList = "user_id")},
+    name = "notifications")
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class Notification extends BaseEntity {

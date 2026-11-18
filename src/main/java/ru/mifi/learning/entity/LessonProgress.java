@@ -3,6 +3,7 @@ package ru.mifi.learning.entity;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
+import jakarta.persistence.Index;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
@@ -18,6 +19,7 @@ import org.hibernate.annotations.OnDeleteAction;
 /** Отметка «урок пройден» в рамках записи на курс. */
 @Entity
 @Table(
+    indexes = {@Index(name = "ix_lesson_progress_lesson_id", columnList = "lesson_id")},
     name = "lesson_progress",
     uniqueConstraints =
         @UniqueConstraint(

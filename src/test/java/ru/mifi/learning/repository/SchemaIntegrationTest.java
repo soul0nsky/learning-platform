@@ -87,7 +87,7 @@ class SchemaIntegrationTest implements PostgresContainer {
   }
 
   @Test
-  @DisplayName("все 11 UNIQUE существуют под именами из контракта, лишних нет")
+  @DisplayName("внешние ключи на месте, все 11 UNIQUE под именами из контракта, лишних UNIQUE нет")
   void foreignKeysAndUniqueConstraintsExist() {
     // act
     List<String> unique =
@@ -126,6 +126,35 @@ class SchemaIntegrationTest implements PostgresContainer {
             "course_tag.tag_id",
             "quiz_submission_answers.quiz_submission_id",
             "quiz_submission_answers.answer_option_id");
+  }
+
+  @Test
+  @DisplayName("у внешних ключей, по которым идут выборки, есть индексы")
+  void foreignKeyIndexesExist() {
+    // act
+    List<String> indexes =
+        jdbc.queryForList(
+            "select indexname from pg_indexes where schemaname = 'public' and indexname like 'ix_%'",
+            String.class);
+
+    // assert
+    assertThat(indexes)
+        .containsExactlyInAnyOrder(
+            "ix_answer_options_question_id",
+            "ix_assignments_lesson_id",
+            "ix_courses_category_id",
+            "ix_courses_teacher_id",
+            "ix_course_tag_tag_id",
+            "ix_modules_course_id",
+            "ix_course_reviews_student_id",
+            "ix_enrollments_course_id",
+            "ix_lessons_module_id",
+            "ix_lesson_progress_lesson_id",
+            "ix_notifications_user_id",
+            "ix_questions_quiz_id",
+            "ix_quiz_submissions_student_id",
+            "ix_quiz_submission_answers_answer_option_id",
+            "ix_submissions_student_id");
   }
 
   @Test

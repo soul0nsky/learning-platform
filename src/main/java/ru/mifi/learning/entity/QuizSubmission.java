@@ -3,6 +3,7 @@ package ru.mifi.learning.entity;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
+import jakarta.persistence.Index;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.JoinTable;
 import jakarta.persistence.ManyToMany;
@@ -22,6 +23,7 @@ import lombok.NoArgsConstructor;
 /** Попытка прохождения теста; выбранные варианты хранятся в таблице связи. */
 @Entity
 @Table(
+    indexes = {@Index(name = "ix_quiz_submissions_student_id", columnList = "student_id")},
     name = "quiz_submissions",
     uniqueConstraints =
         @UniqueConstraint(
@@ -70,7 +72,11 @@ public class QuizSubmission extends BaseEntity {
   @JoinTable(
       name = "quiz_submission_answers",
       joinColumns = @JoinColumn(name = "quiz_submission_id"),
-      inverseJoinColumns = @JoinColumn(name = "answer_option_id"))
+      inverseJoinColumns = @JoinColumn(name = "answer_option_id"),
+      indexes =
+          @Index(
+              name = "ix_quiz_submission_answers_answer_option_id",
+              columnList = "answer_option_id"))
   private Set<AnswerOption> selectedOptions = new HashSet<>();
 
   public QuizSubmission(

@@ -4,6 +4,7 @@ import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
+import jakarta.persistence.Index;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
@@ -22,7 +23,9 @@ import lombok.Setter;
 
 /** Модуль курса. Называется не {@code Module}: имя затеняет {@code java.lang.Module}. */
 @Entity
-@Table(name = "modules")
+@Table(
+    indexes = {@Index(name = "ix_modules_course_id", columnList = "course_id")},
+    name = "modules")
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class CourseModule extends BaseEntity {
