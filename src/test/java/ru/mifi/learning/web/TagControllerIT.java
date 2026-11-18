@@ -117,4 +117,21 @@ class TagControllerIT extends CourseContentIntegrationTest {
         .andExpect(status().isConflict())
         .andExpect(jsonPath("$.error").value("NAME_TAKEN"));
   }
+
+  @Test
+  @DisplayName("GET тега открыт анониму, нет тега 404; имя с нулевым байтом даёт 400 INVALID_DATA")
+  void getTagAndInvalidByte() throws Exception {
+    String location =
+        mockMvc
+            .perform(withJson(post("/api/tags"), asUser(teacher), "{\"name\":\"orm\"}"))
+            .andReturn()
+            .getResponse()
+            .getHeader("Location");
+    mockMvc.perform(get(java.net.URI.create(location).getPath())).andExpect(status().isOk());
+    mockMvc.perform(get("/api/tags/{id}", 999_999)).andExpect(status().isNotFound());
+    mockMvc
+        .perform(withJson(post("/api/tags"), asUser(teacher), "{\"name\":\"ab\\u0000cd\"}"))
+        .andExpect(status().isBadRequest())
+        .andExpect(jsonPath("$.error").value("INVALID_DATA"));
+  }
 }

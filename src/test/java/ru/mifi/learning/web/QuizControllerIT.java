@@ -523,7 +523,7 @@ class QuizControllerIT extends QuizIntegrationTest {
 
   @Test
   @DisplayName(
-      "GET вопроса с верными ответами: преподаватель 200, студент и чужой 403, нет вопроса 404")
+      "GET вопроса с верными ответами: преподаватель 200, студент и чужой преподаватель 403, нет 404")
   void getQuestion_onlyCourseTeacher() throws Exception {
     Long questionId = questions.get(0).getId();
     mockMvc
@@ -534,7 +534,7 @@ class QuizControllerIT extends QuizIntegrationTest {
         .perform(get("/api/questions/{id}", questionId).with(asUser(student)))
         .andExpect(status().isForbidden());
     mockMvc
-        .perform(get("/api/questions/{id}", questionId).with(asUser(outsider)))
+        .perform(get("/api/questions/{id}", questionId).with(asUser(otherTeacher)))
         .andExpect(status().isForbidden());
     mockMvc
         .perform(get("/api/questions/{id}", 999_999).with(asUser(teacher)))

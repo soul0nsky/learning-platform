@@ -69,6 +69,15 @@ class GlobalExceptionHandlerTest {
   }
 
   @Test
+  @DisplayName("AuthenticationException внутри контроллера возвращает 401 UNAUTHORIZED")
+  void authenticationException_returns401() throws Exception {
+    mockMvc
+        .perform(get("/test/auth-failed"))
+        .andExpect(status().isUnauthorized())
+        .andExpect(jsonPath("$.error").value("UNAUTHORIZED"));
+  }
+
+  @Test
   @DisplayName("тело не в JSON возвращает 415 UNSUPPORTED_MEDIA_TYPE, а не 500")
   void nonJsonBody_returns415() throws Exception {
     // act + assert
@@ -315,6 +324,12 @@ class GlobalExceptionHandlerTest {
           "could not execute statement",
           new org.hibernate.exception.ConstraintViolationException(
               "duplicate", sql, "insert ...", name));
+    }
+
+    @GetMapping("/test/auth-failed")
+    String authFailed() {
+      throw new org.springframework.security.authentication.InsufficientAuthenticationException(
+          "no token");
     }
 
     @GetMapping("/test/json")

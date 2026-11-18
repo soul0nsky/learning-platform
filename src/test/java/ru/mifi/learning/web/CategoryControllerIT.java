@@ -142,7 +142,7 @@ class CategoryControllerIT extends CourseContentIntegrationTest {
   }
 
   @Test
-  @DisplayName("сообщения валидации по-русски даже без Accept-Language и с Accept-Language: en")
+  @DisplayName("сообщения валидации по-русски даже при Accept-Language: en")
   void create_blankName_returnsRussianMessage() throws Exception {
     mockMvc
         .perform(

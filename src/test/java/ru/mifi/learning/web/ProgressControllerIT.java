@@ -223,4 +223,21 @@ class ProgressControllerIT extends AbstractEnrollmentIT {
         .perform(get("/api/users/{id}/certificates", 9999).with(asUser(admin)))
         .andExpect(status().isNotFound());
   }
+
+  @Test
+  @DisplayName(
+      "GET сертификата: чужой студент 403, записи без сертификата и несуществующей записи 404")
+  void getCertificate_forbiddenAndNotFound() throws Exception {
+    mockMvc
+        .perform(
+            get("/api/enrollments/{id}/certificate", enrollment.getId())
+                .with(asUser(saveUser(Role.STUDENT))))
+        .andExpect(status().isForbidden());
+    mockMvc
+        .perform(get("/api/enrollments/{id}/certificate", enrollment.getId()).with(asUser(student)))
+        .andExpect(status().isNotFound());
+    mockMvc
+        .perform(get("/api/enrollments/{id}/certificate", 999_999).with(asUser(admin)))
+        .andExpect(status().isNotFound());
+  }
 }

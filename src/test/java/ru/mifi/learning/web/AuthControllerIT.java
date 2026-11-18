@@ -195,4 +195,16 @@ class AuthControllerIT extends AbstractIntegrationTest {
         .andExpect(status().isBadRequest())
         .andExpect(jsonPath("$.fieldErrors[0].field").value("password"));
   }
+
+  @Test
+  @DisplayName("логин формой вместо JSON возвращает 415 UNSUPPORTED_MEDIA_TYPE, а не 500")
+  void login_formBody_returns415() throws Exception {
+    mockMvc
+        .perform(
+            post("/api/auth/login")
+                .contentType(MediaType.APPLICATION_FORM_URLENCODED)
+                .content("email=a&password=b"))
+        .andExpect(status().isUnsupportedMediaType())
+        .andExpect(jsonPath("$.error").value("UNSUPPORTED_MEDIA_TYPE"));
+  }
 }

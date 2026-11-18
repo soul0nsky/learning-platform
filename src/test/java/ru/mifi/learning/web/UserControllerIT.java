@@ -390,4 +390,51 @@ class UserControllerIT extends AbstractIntegrationTest {
         .andExpect(status().isConflict())
         .andExpect(jsonPath("$.error").value("ROLE_IN_USE"));
   }
+
+  @Test
+  @DisplayName("студента с отзывом о курсе нельзя сделать преподавателем, даже после отписки: 409")
+  void update_studentWithReviewOnly_returns409() throws Exception {
+    // arrange: запись, отзыв, отписка; остаётся только отзыв
+    var course = saveCourse(saveUser(Role.TEACHER));
+    mockMvc
+        .perform(post("/api/courses/{id}/enrollments", course.getId()).with(asUser(student)))
+        .andExpect(status().isCreated());
+    mockMvc
+        .perform(
+            post("/api/courses/{id}/reviews", course.getId())
+                .with(asUser(student))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"rating\":5,\"comment\":\"ok\"}"))
+        .andExpect(status().isCreated());
+    mockMvc
+        .perform(
+            delete("/api/courses/{c}/enrollments/{s}", course.getId(), student.getId())
+                .with(asUser(student)))
+        .andExpect(status().isNoContent());
+
+    // act + assert
+    mockMvc
+        .perform(
+            patch("/api/users/{id}", student.getId())
+                .with(asUser(admin))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"role\":\"TEACHER\"}"))
+        .andExpect(status().isConflict())
+        .andExpect(jsonPath("$.error").value("ROLE_IN_USE"));
+  }
+
+  @Test
+  @DisplayName("администратор создаёт пользователя с паролем длиннее 72 байт: 400")
+  void create_passwordOver72Bytes_returns400() throws Exception {
+    mockMvc
+        .perform(
+            post("/api/users")
+                .with(asUser(admin))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(
+                    "{\"name\":\"Tom\",\"email\":\"tom72@example.com\",\"password\":\""
+                        + "я".repeat(40)
+                        + "\",\"role\":\"TEACHER\"}"))
+        .andExpect(status().isBadRequest());
+  }
 }

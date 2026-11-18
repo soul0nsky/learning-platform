@@ -214,6 +214,7 @@ class AnalyticsServiceIT extends AbstractEnrollmentIT {
     assertThat(stats.submissionsGraded()).isEqualTo(3);
     assertThat(stats.submissionsPending()).isEqualTo(1);
     assertThat(stats.avgQuizPercent()).isEqualTo(55.0);
+    assertThat(stats.avgRating()).isEqualTo(5.0); // отзыв B (4) больше не считается
   }
 
   @Test
