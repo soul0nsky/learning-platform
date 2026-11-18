@@ -38,7 +38,7 @@ docker compose up --build       # первая сборка 2-3 минуты
 Нужны JDK 17+, Maven 3.9+ и PostgreSQL 15+. Тестам нужен Docker: Testcontainers поднимает PostgreSQL сам.
 
 ```bash
-createuser -P learning          # пароль learning, как в .env.example
+createuser -P learning          # пароль learning, он же в .env.example
 createdb -O learning learning
 cp .env.example .env
 echo "JWT_SECRET=$(openssl rand -base64 48)" >> .env
@@ -75,7 +75,7 @@ mvn verify                      # Spotless, все тесты, отчёт JaCoCo
 |---|---|---|
 | `admin@demo.local` | ADMIN | всё |
 | `teacher@demo.local` | TEACHER | курс «Основы Hibernate»: 2 модуля по 2 урока, задание в каждом уроке, тест в каждом модуле |
-| `teacher2@demo.local` | TEACHER | курс без структуры |
+| `teacher2@demo.local` | TEACHER | своих курсов нет: удобно проверить 403 на чужом курсе |
 | `student1@demo.local` | STUDENT | прошёл все уроки, сдал тест, решение оценено, есть сертификат |
 | `student2@demo.local` | STUDENT | решение сдано после дедлайна и ждёт оценки, тест не сдан |
 | `student3@demo.local`, `student4@demo.local` | STUDENT | записаны на курсы |
@@ -132,8 +132,9 @@ curl -s "$BASE/api/analytics/courses/1/top-students?limit=5" -H "Authorization: 
 ## API
 
 Префикс `/api`, формат JSON, даты в ISO-8601 UTC. Создание отвечает `201` с `Location`, `PATCH` отвечает
-`200`, удаление `204`. Списки приходят как `{content, page, size, totalElements, totalPages}` с параметрами
-`page` (с 0), `size` (1..100) и `sort`. Полное описание с примерами: Swagger UI, OpenAPI JSON на `/v3/api-docs`.
+`200`, удаление `204`. Адрес из `Location` открывается `GET`. Постраничные списки приходят как
+`{content, page, size, totalElements, totalPages}` с параметрами `page` (с 0), `size` (1..100) и `sort`; короткие
+справочники (категории, теги, задания урока, рейтинг студентов) приходят массивом. Полное описание с примерами: Swagger UI, OpenAPI JSON на `/v3/api-docs`.
 
 Служебные адреса `/actuator/health`, `/swagger-ui.html`, `/v3/api-docs` открыты всем.
 
@@ -144,18 +145,18 @@ curl -s "$BASE/api/analytics/courses/1/top-students?limit=5" -H "Authorization: 
 | Аутентификация | `POST /auth/register`, `POST /auth/login` | все |
 | Пользователи | `GET /users/me`; `GET, POST /users`; `GET, PATCH, DELETE /users/{id}` | вошедший; A; A или свой |
 | Профиль | `GET, PUT /users/{id}/profile` | A или свой |
-| Категории | `GET /categories`; `POST, PATCH, DELETE /categories[/{id}]` | все; A |
-| Теги | `GET /tags`; `POST, DELETE /tags[/{id}]` | все; T, A |
+| Категории | `GET /categories[/{id}]`; `POST, PATCH, DELETE /categories[/{id}]` | все; A |
+| Теги | `GET /tags[/{id}]`; `POST, DELETE /tags[/{id}]` | все; T, A |
 | Курсы | `GET /courses?categoryId&tag&teacherId&q`, `GET /courses/{id}`; `POST /courses`; `PATCH, DELETE /courses/{id}`, `PUT /courses/{id}/tags` | все; T, A; преп. курса, A |
-| Модули | `POST /courses/{id}/modules`; `PATCH, DELETE /modules/{id}` | преп. курса, A |
+| Модули | `GET /modules/{id}`; `POST /courses/{id}/modules`; `PATCH, DELETE /modules/{id}` | все; преп. курса, A |
 | Уроки | `GET /lessons/{id}`; `POST /modules/{id}/lessons`; `PATCH, DELETE /lessons/{id}` | все; преп. курса, A |
 | Задания | `GET /lessons/{id}/assignments`, `GET /assignments/{id}`; `POST /lessons/{id}/assignments`; `PATCH, DELETE /assignments/{id}` | записанные, преп. курса, A; преп. курса, A |
-| Решения | `POST /assignments/{id}/submissions`; `GET /assignments/{id}/submissions`; `PATCH /submissions/{id}` (оценка); `GET /users/{id}/submissions` | S записанный; преп. курса; преп. курса; свой, A |
-| Тесты | `PUT, DELETE /modules/{id}/quiz`; `POST /quizzes/{id}/questions`; `PATCH, DELETE /questions/{id}`; `GET /quizzes/{id}` | преп. курса, A; чтение и записанные (без флага `correct`) |
+| Решения | `POST /assignments/{id}/submissions`; `GET /assignments/{id}/submissions`; `PATCH /submissions/{id}` (оценка); `GET /submissions/{id}`; `GET /users/{id}/submissions` | S записанный; преп. курса; преп. курса; автор, преп. курса, A; свой, A |
+| Тесты | `PUT, DELETE /modules/{id}/quiz`; `POST /quizzes/{id}/questions`; `GET, PATCH, DELETE /questions/{id}`; `GET /quizzes/{id}` | преп. курса, A; чтение и записанные (без флага `correct`) |
 | Попытки тестов | `POST /quizzes/{id}/submissions`; `GET /quizzes/{id}/submissions`; `GET /users/{id}/quiz-submissions` | S записанный; преп. курса; свой, A |
-| Записи | `POST /courses/{id}/enrollments`; `DELETE /courses/{id}/enrollments/{studentId}`; `GET /courses/{id}/students`; `GET /users/{id}/courses?status` | S себя, A любого; свой, преп. курса, A; преп. курса; свой, A |
+| Записи | `POST /courses/{id}/enrollments`; `GET, DELETE /courses/{id}/enrollments/{studentId}`; `GET /courses/{id}/students`; `GET /users/{id}/courses?status` | S себя, A любого; свой, преп. курса, A; преп. курса; свой, A |
 | Прогресс | `PUT /enrollments/{id}/lessons/{lessonId}/completion` (идемпотентно); `POST /enrollments/{id}/certificate`; `GET /users/{id}/certificates` | S владелец; преп. курса, A; свой, A |
-| Отзывы | `GET /courses/{id}/reviews`; `POST /courses/{id}/reviews`; `DELETE /reviews/{id}` | все; S записанный; автор, A |
+| Отзывы | `GET /courses/{id}/reviews`, `GET /reviews/{id}`; `POST /courses/{id}/reviews`; `DELETE /reviews/{id}` | все; S записанный; автор, A |
 | Уведомления | `GET /users/me/notifications?unread`; `PATCH /notifications/{id}` (`{"read":true}`) | вошедший, только свои |
 | Аналитика | `GET /analytics/courses/{id}`, `GET /analytics/courses/{id}/top-students?limit`; `GET /analytics/students/{id}` | преп. курса, A; свой, A |
 
@@ -211,12 +212,16 @@ curl -s "$BASE/api/analytics/courses/1/top-students?limit=5" -H "Authorization: 
 
 | Статус | Когда | Примеры кодов |
 |---|---|---|
-| 400 | Bean Validation (`fieldErrors` по полям), неверные параметры | `VALIDATION_FAILED`, `SCORE_OUT_OF_RANGE`, `INVALID_ANSWER` |
+| 400 | Bean Validation (`fieldErrors` по полям, сообщения по-русски), битый JSON, неверные параметры, значение не помещается в колонку | `VALIDATION_FAILED`, `MALFORMED_REQUEST`, `BAD_PARAMETER`, `INVALID_DATA`, `SCORE_OUT_OF_RANGE`, `INVALID_ANSWER` |
 | 401 | нет токена, токен неверный, неверный пароль | `UNAUTHORIZED`, `BAD_CREDENTIALS` |
 | 403 | роль не подходит или ресурс чужой | `FORBIDDEN`, `NOT_ENROLLED` |
 | 404 | нет сущности или пути | `<СУЩНОСТЬ>_NOT_FOUND`, например `COURSE_NOT_FOUND` |
-| 409 | дубль, конфликт версии, удаление с данными, попытки исчерпаны | `ALREADY_ENROLLED`, `EMAIL_TAKEN`, `STALE_VERSION`, `ATTEMPTS_EXCEEDED`, `HAS_LEARNING_DATA` |
+| 405 | метод не поддерживается для пути | `METHOD_NOT_ALLOWED` |
+| 406 | клиент не принимает JSON (`Accept: application/xml`) | тела нет |
+| 409 | дубль, конфликт версии, удаление с данными, попытки исчерпаны | `ALREADY_ENROLLED`, `EMAIL_TAKEN`, `STALE_VERSION`, `ATTEMPTS_EXCEEDED`, `HAS_LEARNING_DATA`, `QUIZ_LOCKED`, `ROLE_IN_USE`, `NAME_TAKEN` |
+| 415 | тело не в JSON | `UNSUPPORTED_MEDIA_TYPE` |
 | 422 | участник с неподходящей ролью | `NOT_A_STUDENT`, `NOT_A_TEACHER` |
+| 500 | непредвиденная ошибка; подробностей в ответе нет, они в логе | `INTERNAL_ERROR` |
 
 Дубли ловятся дважды: сервис проверяет заранее и отвечает понятным кодом, а при гонке двух запросов срабатывает
 уникальное ограничение БД, и его имя переводится в тот же код.
@@ -239,6 +244,9 @@ JRE 17 и непривилегированный пользователь. `dock
 - Уведомления только внутри приложения (`GET /api/users/me/notifications`), e-mail не отправляется.
 - Публикации курсов (черновик, опубликован) нет: каталог показывает все курсы.
 - Фронтенда нет, интерфейс - Swagger UI.
+- `timeLimitMinutes` у теста хранится и отдаётся клиенту, но сервер время попытки не проверяет.
+- Аналитика курса учитывает только студентов, записанных на курс сейчас. Средний процент по тестам в статистике
+  курса считается по всем попыткам, а рейтинг и успеваемость студента берут лучшую попытку.
 - Схему создаёт Hibernate (`ddl-auto=update`), миграций Flyway нет ([ADR-008](docs/adr/ADR-008-config-schema-seeds.md)).
 
 ## Документация

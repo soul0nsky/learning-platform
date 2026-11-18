@@ -12,9 +12,9 @@ import org.springframework.util.StringUtils;
 import ru.mifi.learning.repository.UserRepository;
 
 /**
- * Предзаполняет пустую базу демо-данными через сервисы: те же проверки и события, что у API.
- * Повторный запуск ничего не делает: данные считаются созданными, если есть хотя бы один
- * пользователь.
+ * Предзаполняет пустую базу демо-данными через сервисы: те же бизнес-проверки и события, что у API
+ * (Bean Validation и {@code @PreAuthorize} стоят на контроллерах и здесь не участвуют). Если в базе
+ * есть хотя бы один пользователь, сидер ничего не делает.
  */
 @Slf4j
 @Component
@@ -46,7 +46,7 @@ public class DemoDataSeeder implements ApplicationRunner {
   @Override
   public void run(ApplicationArguments args) {
     if (userRepository.count() > 0) {
-      log.info("демо-данные уже есть, сидер пропущен");
+      log.info("в базе уже есть пользователи, сидер пропущен");
       return;
     }
     if (!StringUtils.hasText(password)) {

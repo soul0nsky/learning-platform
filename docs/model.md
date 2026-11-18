@@ -26,7 +26,7 @@ erDiagram
     varchar role "STUDENT, TEACHER, ADMIN"
   }
   Profile {
-    bigint id PK, FK "= users.id (MapsId)"
+    bigint user_id PK, FK "= users.id (MapsId)"
     varchar phone "ContactInfo"
   }
   Category {
@@ -295,7 +295,8 @@ private Course course;
 | `Course` | есть записи, решения, попытки тестов или отзывы | `COURSE_HAS_LEARNING_DATA` |
 | `CourseModule`, `Lesson` | есть решения, попытки тестов или прогресс по их урокам | `HAS_LEARNING_DATA` |
 | `Assignment` | есть решения студентов | `HAS_LEARNING_DATA` |
-| `Question`, `AnswerOption`, `Quiz` (изменение и удаление) | по тесту есть попытки | `QUIZ_LOCKED` |
+| `Question`, `AnswerOption` (изменение и удаление), `Quiz` (удаление; смена порога, лимита попыток или времени) | по тесту есть попытки | `QUIZ_LOCKED` |
+| `User` (смена роли администратором) | у преподавателя есть курсы; у студента записи, решения или попытки | `ROLE_IN_USE` |
 | `Category` | в ней есть курсы | `CATEGORY_IN_USE` |
 | `User` | ведёт курсы либо есть записи, решения, попытки, отзывы | `USER_HAS_DATA` |
 | `Enrollment` (отписка) | статус `COMPLETED` (выдан сертификат) | `ENROLLMENT_COMPLETED` |

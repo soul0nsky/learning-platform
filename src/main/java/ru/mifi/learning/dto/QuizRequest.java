@@ -7,7 +7,8 @@ import jakarta.validation.constraints.Size;
 
 /**
  * Параметры теста при создании или замене. Без {@code passingScorePercent} порог 60 %, без {@code
- * maxAttempts} число попыток не ограничено, без {@code timeLimitMinutes} время не ограничено.
+ * maxAttempts} число попыток не ограничено. {@code timeLimitMinutes} хранится для клиента, сервер
+ * время попытки не проверяет.
  */
 public record QuizRequest(
     @NotBlank @Size(max = 200) String title,

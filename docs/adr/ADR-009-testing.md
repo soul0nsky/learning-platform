@@ -8,7 +8,7 @@
 ## Решение
 | Слой | Инструмент | Что |
 |---|---|---|
-| unit | JUnit 5, Mockito, AssertJ | `QuizScoringService`, правила сервисов (дубли, роли, границы оценки), маппинг |
+| unit | JUnit 5, Mockito, AssertJ | `QuizScoringService`, правила сервисов (дубли, роли, сохраняемые поля) |
 | репозитории | `@DataJpaTest`, `@AutoConfigureTestDatabase(replace = NONE)`, Testcontainers | схема, каскады, UNIQUE, ON DELETE, запросы, LIE, N+1 |
 | сервисы | `@SpringBootTest`, Testcontainers | сценарии через транзакции и события |
 | web | `@SpringBootTest`, MockMvc, `jwt()` | коды 200, 201, 204, 400, 401, 403, 404, 409, 422 и формат `ErrorDto` |

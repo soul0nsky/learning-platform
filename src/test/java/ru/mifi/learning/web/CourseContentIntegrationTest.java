@@ -24,7 +24,7 @@ import ru.mifi.learning.repository.TagRepository;
 import ru.mifi.learning.support.AbstractIntegrationTest;
 import ru.mifi.learning.support.TestData;
 
-/** Общая арранжировка тестов каталога: четыре пользователя, категория и фабрики курсов. */
+/** Общие данные тестов каталога: четыре пользователя, категория и фабрики курсов. */
 abstract class CourseContentIntegrationTest extends AbstractIntegrationTest {
 
   @Autowired protected TagRepository tagRepository;

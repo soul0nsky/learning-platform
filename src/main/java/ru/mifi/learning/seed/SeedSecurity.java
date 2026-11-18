@@ -17,7 +17,7 @@ import ru.mifi.learning.entity.User;
 /**
  * Выполняет действие от имени пользователя без HTTP-запроса. Сервисы читают id и роль из {@code
  * Jwt} в контексте безопасности; при старте приложения он пуст, поэтому сидер кладёт туда
- * синтетический токен такой же формы, как выпускает {@code JwtService}.
+ * синтетический токен с теми же {@code sub} и {@code roles}, что у токена из {@code JwtService}.
  */
 @Component
 public class SeedSecurity {
