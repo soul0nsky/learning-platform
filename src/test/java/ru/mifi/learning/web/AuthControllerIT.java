@@ -182,4 +182,17 @@ class AuthControllerIT extends AbstractIntegrationTest {
   private static String loginBody(String email, String password) {
     return "{\"email\":\"%s\",\"password\":\"%s\"}".formatted(email, password);
   }
+
+  @Test
+  @DisplayName("регистрация с паролем длиннее 72 байт в UTF-8 возвращает 400, а не 500")
+  void register_passwordOver72Bytes_returns400() throws Exception {
+    String body =
+        "{\"name\":\"Анна\",\"email\":\"long@example.com\",\"password\":\""
+            + "я".repeat(40)
+            + "\"}";
+    mockMvc
+        .perform(post("/api/auth/register").contentType(MediaType.APPLICATION_JSON).content(body))
+        .andExpect(status().isBadRequest())
+        .andExpect(jsonPath("$.fieldErrors[0].field").value("password"));
+  }
 }

@@ -15,10 +15,10 @@ public interface QuestionService {
    */
   QuestionResponse addQuestion(Long quizId, QuestionRequest request);
 
-  /** Частичное изменение; список вариантов, если передан, заменяет прежний целиком. */
   /** Вопрос с верными ответами: только преподаватель курса и администратор. */
   QuestionResponse getQuestion(Long questionId);
 
+  /** Частичное изменение; список вариантов, если передан, заменяет прежний целиком. */
   QuestionResponse updateQuestion(Long questionId, QuestionUpdateRequest request);
 
   void deleteQuestion(Long questionId);

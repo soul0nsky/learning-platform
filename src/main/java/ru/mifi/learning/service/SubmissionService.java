@@ -12,10 +12,10 @@ public interface SubmissionService {
   /** Только записанный на курс студент и только одно решение на задание. */
   SubmissionResponse submit(Long assignmentId, String content);
 
-  /** Оценка от 0 до {@code maxScore} задания; статус решения становится GRADED. */
   /** Решение видят автор, преподаватель курса и администратор. */
   SubmissionResponse get(Long submissionId);
 
+  /** Оценка от 0 до {@code maxScore} задания; статус решения становится GRADED. */
   SubmissionResponse grade(Long submissionId, GradeRequest request);
 
   /** Решения задания для преподавателя курса или администратора; {@code status} необязателен. */

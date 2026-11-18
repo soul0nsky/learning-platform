@@ -46,8 +46,18 @@ public class ProgressController {
   @PostMapping("/api/enrollments/{id}/certificate")
   public ResponseEntity<CertificateResponse> issueCertificate(@PathVariable Long id) {
     CertificateResponse created = progressService.issueCertificate(id);
-    URI location = URI.create("/api/users/" + created.studentId() + "/certificates");
+    URI location = URI.create("/api/enrollments/" + id + "/certificate");
     return ResponseEntity.created(location).body(created);
+  }
+
+  @Operation(summary = "Сертификат записи (владелец записи, преподаватель курса, администратор)")
+  @ApiResponse(responseCode = "200", description = "Сертификат найден")
+  @ApiResponse(responseCode = "401", description = "Нет или неверный токен")
+  @ApiResponse(responseCode = "403", description = "Чужая запись")
+  @ApiResponse(responseCode = "404", description = "Запись или сертификат не найдены")
+  @GetMapping("/api/enrollments/{id}/certificate")
+  public CertificateResponse certificate(@PathVariable Long id) {
+    return progressService.certificateOf(id);
   }
 
   @Operation(summary = "Сертификаты студента (сам студент, администратор)")

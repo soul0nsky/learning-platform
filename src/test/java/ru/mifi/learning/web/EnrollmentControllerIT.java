@@ -383,4 +383,17 @@ class EnrollmentControllerIT extends AbstractEnrollmentIT {
         .perform(get("/api/users/{id}/courses", student.getId()))
         .andExpect(status().isUnauthorized());
   }
+
+  @Test
+  @DisplayName("GET записи: сам студент и преподаватель курса 200, другой студент 403")
+  void getEnrollment_ownerOrTeacherOnly() throws Exception {
+    mockMvc
+        .perform(post("/api/courses/{id}/enrollments", course.getId()).with(asUser(student)))
+        .andExpect(status().isCreated());
+    String path = "/api/courses/" + course.getId() + "/enrollments/" + student.getId();
+    mockMvc.perform(get(path).with(asUser(teacher))).andExpect(status().isOk());
+    mockMvc
+        .perform(get(path).with(asUser(saveUser(Role.STUDENT))))
+        .andExpect(status().isForbidden());
+  }
 }

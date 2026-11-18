@@ -79,7 +79,6 @@ public abstract class AbstractIntegrationTest implements PostgresContainer {
     return courseRepository.save(TestData.courseWithStructure(category, teacher, 1, 1));
   }
 
-  /** Токен как после проверки подписи: {@code sub} и роль заданы явно, конвертер не участвует. */
   /** Адрес из заголовка Location ответа 201 открывается GET'ом с теми же правами: 200. */
   protected ResultHandler locationOpens(RequestPostProcessor auth) {
     return result -> {
@@ -95,6 +94,7 @@ public abstract class AbstractIntegrationTest implements PostgresContainer {
     };
   }
 
+  /** Токен как после проверки подписи: {@code sub} и роль заданы явно, конвертер не участвует. */
   protected static RequestPostProcessor asUser(User user) {
     return jwt()
         .jwt(token -> token.subject(String.valueOf(user.getId())))

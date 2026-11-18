@@ -23,6 +23,7 @@ import ru.mifi.learning.dto.PageResponse;
 import ru.mifi.learning.dto.QuizResultResponse;
 import ru.mifi.learning.dto.QuizSubmissionResponse;
 import ru.mifi.learning.dto.TakeQuizRequest;
+import ru.mifi.learning.security.CurrentUser;
 import ru.mifi.learning.service.QuizAttemptService;
 
 @Tag(name = "Попытки тестов")
@@ -34,6 +35,7 @@ public class QuizSubmissionController {
   private static final Set<String> SORT_FIELDS = Set.of("id", "takenAt", "percent", "attemptNo");
 
   private final QuizAttemptService attemptService;
+  private final CurrentUser currentUser;
 
   @Operation(summary = "Пройти тест (записанный студент)")
   @ApiResponse(responseCode = "201", description = "Попытка сохранена, баллы и passed посчитаны")
@@ -49,8 +51,8 @@ public class QuizSubmissionController {
     QuizResultResponse result = attemptService.takeQuiz(id, request.answers());
     URI location =
         ServletUriComponentsBuilder.fromCurrentContextPath()
-            .path("/api/quizzes/{id}/submissions")
-            .buildAndExpand(id)
+            .path("/api/users/{studentId}/quiz-submissions")
+            .buildAndExpand(currentUser.id())
             .toUri();
     return ResponseEntity.created(location).body(result);
   }

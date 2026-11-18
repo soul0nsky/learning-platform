@@ -142,4 +142,20 @@ public class ProgressServiceImpl implements ProgressService {
     return (int)
         Math.round(best.stream().mapToInt(Integer::intValue).average().orElse(DEFAULT_FINAL_SCORE));
   }
+
+  @Override
+  @Transactional(readOnly = true)
+  public CertificateResponse certificateOf(Long enrollmentId) {
+    Enrollment enrollment =
+        enrollmentRepository
+            .findWithCourseById(enrollmentId)
+            .orElseThrow(() -> new NotFoundException("Enrollment", enrollmentId));
+    if (!enrollment.getStudent().getId().equals(currentUser.id())) {
+      accessPolicy.requireCourseTeacherOrAdmin(enrollment.getCourse());
+    }
+    return certificateRepository
+        .findByEnrollmentId(enrollmentId)
+        .map(certificateMapper::toResponse)
+        .orElseThrow(() -> new NotFoundException("Certificate", enrollmentId));
+  }
 }

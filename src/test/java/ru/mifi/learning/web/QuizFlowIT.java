@@ -47,6 +47,7 @@ class QuizFlowIT extends QuizIntegrationTest {
     mockMvc
         .perform(withJson(post("/api/quizzes/{id}/submissions", quizId), asUser(student), body))
         .andExpect(status().isCreated())
+        .andDo(locationOpens(asUser(student)))
         .andExpect(header().exists("Location"))
         .andExpect(jsonPath("$.attemptNo").value(1))
         .andExpect(jsonPath("$.score").value(1))

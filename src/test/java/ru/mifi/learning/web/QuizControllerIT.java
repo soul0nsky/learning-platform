@@ -520,4 +520,24 @@ class QuizControllerIT extends QuizIntegrationTest {
         .andExpect(status().isConflict())
         .andExpect(jsonPath("$.error").value("QUIZ_EMPTY"));
   }
+
+  @Test
+  @DisplayName(
+      "GET вопроса с верными ответами: преподаватель 200, студент и чужой 403, нет вопроса 404")
+  void getQuestion_onlyCourseTeacher() throws Exception {
+    Long questionId = questions.get(0).getId();
+    mockMvc
+        .perform(get("/api/questions/{id}", questionId).with(asUser(teacher)))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.options[0].correct").exists());
+    mockMvc
+        .perform(get("/api/questions/{id}", questionId).with(asUser(student)))
+        .andExpect(status().isForbidden());
+    mockMvc
+        .perform(get("/api/questions/{id}", questionId).with(asUser(outsider)))
+        .andExpect(status().isForbidden());
+    mockMvc
+        .perform(get("/api/questions/{id}", 999_999).with(asUser(teacher)))
+        .andExpect(status().isNotFound());
+  }
 }

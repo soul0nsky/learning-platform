@@ -151,4 +151,22 @@ class CategoryControllerIT extends CourseContentIntegrationTest {
         .andExpect(status().isBadRequest())
         .andExpect(jsonPath("$.fieldErrors[0].message").value("не должно быть пустым"));
   }
+
+  @Test
+  @DisplayName("GET категории открыт анониму, нет категории 404, имя без учёта регистра занято 409")
+  void getAndCaseInsensitiveName() throws Exception {
+    String location =
+        mockMvc
+            .perform(withJson(post("/api/categories"), asUser(admin), "{\"name\":\"Java\"}"))
+            .andExpect(status().isCreated())
+            .andReturn()
+            .getResponse()
+            .getHeader("Location");
+    mockMvc.perform(get(java.net.URI.create(location).getPath())).andExpect(status().isOk());
+    mockMvc.perform(get("/api/categories/{id}", 999_999)).andExpect(status().isNotFound());
+    mockMvc
+        .perform(withJson(post("/api/categories"), asUser(admin), "{\"name\":\"JAVA\"}"))
+        .andExpect(status().isConflict())
+        .andExpect(jsonPath("$.error").value("NAME_TAKEN"));
+  }
 }

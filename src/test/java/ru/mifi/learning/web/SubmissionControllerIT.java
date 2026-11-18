@@ -329,4 +329,22 @@ class SubmissionControllerIT extends AssignmentIntegrationTest {
     // Без join fetch было бы 1 (пользователь) + 1 (страница) + 4 (задания) запросов.
     assertThat(statistics().getPrepareStatementCount()).isLessThanOrEqualTo(3);
   }
+
+  @Test
+  @DisplayName("GET решения: автор и преподаватель 200, посторонний 403, нет решения 404")
+  void getSubmission_ownerOrTeacherOnly() throws Exception {
+    Long id = saveSubmission(assignmentId, student).getId();
+    mockMvc
+        .perform(get("/api/submissions/{id}", id).with(asUser(student)))
+        .andExpect(status().isOk());
+    mockMvc
+        .perform(get("/api/submissions/{id}", id).with(asUser(teacher)))
+        .andExpect(status().isOk());
+    mockMvc
+        .perform(get("/api/submissions/{id}", id).with(asUser(outsider)))
+        .andExpect(status().isForbidden());
+    mockMvc
+        .perform(get("/api/submissions/{id}", 999_999).with(asUser(teacher)))
+        .andExpect(status().isNotFound());
+  }
 }

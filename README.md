@@ -155,7 +155,7 @@ curl -s "$BASE/api/analytics/courses/1/top-students?limit=5" -H "Authorization: 
 | Тесты | `PUT, DELETE /modules/{id}/quiz`; `POST /quizzes/{id}/questions`; `GET, PATCH, DELETE /questions/{id}`; `GET /quizzes/{id}` | преп. курса, A; чтение и записанные (без флага `correct`) |
 | Попытки тестов | `POST /quizzes/{id}/submissions`; `GET /quizzes/{id}/submissions`; `GET /users/{id}/quiz-submissions` | S записанный; преп. курса; свой, A |
 | Записи | `POST /courses/{id}/enrollments`; `GET, DELETE /courses/{id}/enrollments/{studentId}`; `GET /courses/{id}/students`; `GET /users/{id}/courses?status` | S себя, A любого; свой, преп. курса, A; преп. курса; свой, A |
-| Прогресс | `PUT /enrollments/{id}/lessons/{lessonId}/completion` (идемпотентно); `POST /enrollments/{id}/certificate`; `GET /users/{id}/certificates` | S владелец; преп. курса, A; свой, A |
+| Прогресс | `PUT /enrollments/{id}/lessons/{lessonId}/completion` (идемпотентно); `POST /enrollments/{id}/certificate`; `GET /enrollments/{id}/certificate`; `GET /users/{id}/certificates` | S владелец; преп. курса, A; владелец, преп. курса, A; свой, A |
 | Отзывы | `GET /courses/{id}/reviews`, `GET /reviews/{id}`; `POST /courses/{id}/reviews`; `DELETE /reviews/{id}` | все; S записанный; автор, A |
 | Уведомления | `GET /users/me/notifications?unread`; `PATCH /notifications/{id}` (`{"read":true}`) | вошедший, только свои |
 | Аналитика | `GET /analytics/courses/{id}`, `GET /analytics/courses/{id}/top-students?limit`; `GET /analytics/students/{id}` | преп. курса, A; свой, A |

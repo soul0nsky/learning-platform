@@ -162,13 +162,14 @@ public class UserServiceImpl implements UserService {
           case STUDENT ->
               enrollmentRepository.existsByStudentId(id)
                   || submissionRepository.existsByStudentId(id)
-                  || quizSubmissionRepository.existsByStudentId(id);
+                  || quizSubmissionRepository.existsByStudentId(id)
+                  || reviewRepository.existsByStudentId(id);
           default -> false;
         };
     if (inUse) {
       throw new ConflictException(
           "ROLE_IN_USE",
-          "Роль " + user.getRole() + " нельзя сменить: с ней связаны курсы или учёба");
+          "Роль " + user.getRole() + " нельзя сменить: с ней связаны курсы, учёба или отзывы");
     }
   }
 }

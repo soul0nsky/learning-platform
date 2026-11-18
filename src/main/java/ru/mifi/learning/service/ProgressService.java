@@ -16,4 +16,7 @@ public interface ProgressService {
   CertificateResponse issueCertificate(Long enrollmentId);
 
   List<CertificateResponse> certificatesOf(Long studentId);
+
+  /** Сертификат записи: владелец записи, преподаватель курса, администратор. */
+  CertificateResponse certificateOf(Long enrollmentId);
 }

@@ -139,6 +139,8 @@ class ProgressControllerIT extends AbstractEnrollmentIT {
         .perform(
             post("/api/enrollments/{id}/certificate", enrollment.getId()).with(asUser(teacher)))
         .andExpect(status().isCreated())
+        .andDo(locationOpens(asUser(teacher)))
+        .andDo(locationOpens(asUser(student)))
         .andExpect(jsonPath("$.code").value(matchesPattern(UUID_PATTERN)))
         .andExpect(jsonPath("$.finalScorePercent").value(100))
         .andExpect(jsonPath("$.courseId").value(course.getId()))

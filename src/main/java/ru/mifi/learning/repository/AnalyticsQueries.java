@@ -32,7 +32,9 @@ public class AnalyticsQueries {
                 + " (select count(e) from Enrollment e where e.course.id = c.id),"
                 + " (select count(e) from Enrollment e"
                 + "   where e.course.id = c.id and e.status = :completed),"
-                + " (select avg(r.rating) from CourseReview r where r.course.id = c.id),"
+                + " (select avg(r.rating) from CourseReview r where r.course.id = c.id and "
+                + enrolled("r.student", "c.id")
+                + "),"
                 + " (select avg(qs.percent) from QuizSubmission qs"
                 + "   where qs.quiz.id in"
                 + "   (select m.quiz.id from CourseModule m where m.course.id = c.id)"
