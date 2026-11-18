@@ -34,7 +34,7 @@ import ru.mifi.learning.support.TestData;
 @DataJpaTest
 @AutoConfigureTestDatabase(replace = Replace.NONE)
 @ActiveProfiles("test")
-class CourseRepositoryTest implements PostgresContainer {
+class CourseRepositoryIT implements PostgresContainer {
 
   @Autowired TestEntityManager entityManager;
   @Autowired EntityManagerFactory entityManagerFactory;
@@ -95,9 +95,13 @@ class CourseRepositoryTest implements PostgresContainer {
     found.setTitle("Новое название");
     courseRepository.saveAndFlush(found);
 
-    // assert: update
-    assertThat(found.getVersion()).isEqualTo(1L);
-    assertThat(found.getUpdatedAt()).isNotNull();
+    entityManager.clear();
+    Course updated = courseRepository.findById(id).orElseThrow();
+
+    // assert: update перечитан из базы
+    assertThat(updated.getTitle()).isEqualTo("Новое название");
+    assertThat(updated.getVersion()).isEqualTo(1L);
+    assertThat(updated.getUpdatedAt()).isNotNull();
 
     // act: delete
     courseRepository.deleteById(id);

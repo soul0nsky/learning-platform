@@ -14,6 +14,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -110,7 +111,12 @@ class ReviewServiceImplTest {
 
     // assert
     assertThat(actual).isSameAs(expected);
-    verify(reviewRepository).saveAndFlush(any(CourseReview.class));
+    ArgumentCaptor<CourseReview> saved = ArgumentCaptor.forClass(CourseReview.class);
+    verify(reviewRepository).saveAndFlush(saved.capture());
+    assertThat(saved.getValue().getRating()).isEqualTo(4);
+    assertThat(saved.getValue().getComment()).isEqualTo("хорошо");
+    assertThat(saved.getValue().getStudent()).isSameAs(student);
+    assertThat(saved.getValue().getCourse()).isSameAs(course);
   }
 
   @Test

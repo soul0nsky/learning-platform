@@ -22,7 +22,7 @@
 | `join fetch` | JPQL `select c from Course c left join fetch c.modules where c.id = :id` (в самом тесте через `EntityManager`) | LIE | 1 | `joinFetch_loadsModulesInOneQuery` |
 | DTO внутри транзакции | `CourseServiceImpl#getDetails` (`findDetailsById`, `findAllWithTagsByIdIn`, `LessonRepository#findByModuleIdInOrderByOrderIndexAscIdAsc`) | LIE | 3 (курс с модулями, теги, уроки) | `dtoInsideTransaction_noLazyException` |
 | `Hibernate.initialize` | `CourseRepository#findById` + `Hibernate.initialize(course.getModules())` внутри транзакции | LIE | 2 (курс, модули) | `hibernateInitialize_insideTransaction_thenAccessibleOutside` |
-| Список курсов с графом | `CourseRepository#findAll(Specification, Pageable)` (граф `category`, `teacher`) | 1 + 5 (см. ниже) | 2 (выборка + count) | `courseList_usesSingleQuery` |
+| Список курсов с графом | `CourseRepository#findAll(Specification, Pageable)` (граф `category`, `teacher`) | 1 + 5 (см. ниже) | 2 (выборка + count) | `courseList_usesSelectAndCountQueries` |
 | Голый `findAll()` (так делать нельзя) | `CourseRepository#findAll()` + `getTeacher().getEmail()` | - | 1 + 5 = 6 | `naiveFindAll_causesNPlusOne` |
 
 Замечания:

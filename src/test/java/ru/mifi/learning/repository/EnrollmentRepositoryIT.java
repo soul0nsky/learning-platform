@@ -33,7 +33,7 @@ import ru.mifi.learning.support.TestData;
 @DataJpaTest
 @AutoConfigureTestDatabase(replace = Replace.NONE)
 @ActiveProfiles("test")
-class EnrollmentRepositoryTest implements PostgresContainer {
+class EnrollmentRepositoryIT implements PostgresContainer {
 
   @Autowired TestEntityManager entityManager;
   @Autowired JdbcTemplate jdbc;
@@ -86,7 +86,7 @@ class EnrollmentRepositoryTest implements PostgresContainer {
 
   @Test
   @DisplayName("студенты курса и курсы студента читаются страницей с загруженной связью")
-  void findByCourseIdAndStudentId_loadsRelatedEntity() {
+  void findByCourseIdAndFindByStudentId_loadRelatedEntity() {
     // arrange
     User student = fixtures.student();
     Course course = fixtures.course(0, 0);
@@ -107,7 +107,7 @@ class EnrollmentRepositoryTest implements PostgresContainer {
   }
 
   @Test
-  @DisplayName("отписка удаляет прогресс уроков на стороне БД одним DELETE")
+  @DisplayName("отписка удаляет прогресс уроков на стороне БД (ON DELETE CASCADE)")
   void delete_enrollment_removesLessonProgressByDatabaseCascade() {
     // arrange
     Course course = fixtures.course(1, 2);

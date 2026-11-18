@@ -36,16 +36,16 @@ open target/site/jacoco/index.html  # отчёт покрытия
 | `service.unit.ReviewServiceImplTest` | повторный отзыв (409), удаление чужого отзыва запрещено |
 | `GlobalExceptionHandlerTest` | статус, код и формат тела ошибки для каждого исключения |
 | `JwtRoundTripTest` | выпуск токена HS256 и проверка тем же ключом, чужой ключ отклоняется, короткий секрет даёт понятную ошибку |
-| `BaseEntityEqualityTest` | `equals`/`hashCode` сущности и её Hibernate-прокси |
+| `BaseEntityEqualityIT` | `equals`/`hashCode` сущности и её Hibernate-прокси |
 | `ProgressPercentTest` | процент прогресса, 0 уроков |
 
 ### Интеграционные тесты (PostgreSQL в Testcontainers, ≈ 300)
 
 | Группа | Классы | Что доказывает |
 |---|---|---|
-| Схема | `SchemaIntegrationTest` | 20 таблиц, внешние ключи, именованные UNIQUE, CHECK из Bean Validation, `ON DELETE CASCADE` |
-| Репозитории (CRUD) | `CourseRepositoryTest`, `CourseModuleRepositoryTest`, `EnrollmentRepositoryTest`, `SubmissionRepositoryTest`, `QuizRepositoryTest`, `CourseReviewRepositoryTest`, `ProfileRepositoryTest`, `UserRepositoryTest` | создание, чтение, изменение и удаление; каскад сохранения структуры курса; нарушения уникальности |
-| Ограничения и коды | `ConstraintMappingTest` | дубль в обход сервиса для каждого `uk_*` даёт свой код 409; имена в карте существуют в схеме |
+| Схема | `SchemaIT` | 20 таблиц, внешние ключи, именованные UNIQUE, CHECK из Bean Validation, `ON DELETE CASCADE` |
+| Репозитории (CRUD) | `CourseRepositoryIT`, `CourseModuleRepositoryIT`, `EnrollmentRepositoryIT`, `SubmissionRepositoryIT`, `QuizRepositoryIT`, `CourseReviewRepositoryIT`, `ProfileRepositoryIT`, `UserRepositoryIT` | создание, чтение, изменение и удаление; каскад сохранения структуры курса; нарушения уникальности |
+| Ограничения и коды | `ConstraintMappingIT` | дубль в обход сервиса для каждого `uk_*` даёт свой код 409; имена в карте существуют в схеме |
 | Ленивая загрузка | `LazyLoadingIT`, `NPlusOneIT` | `LazyInitializationException` и 4 способа его избежать; N+1 и его исправление ([lazy-loading.md](lazy-loading.md)) |
 | Сервисы | `CourseServiceIT`, `UserServiceIT`, `EnrollmentServiceIT`, `AnalyticsServiceIT` | число SQL-запросов не растёт с данными; 5 параллельных записей одного студента дают ровно одну; аналитика сверена с числами, посчитанными вручную |
 | REST | 16 `*ControllerIT` + `SecurityErrorsIT` | для каждого контроллера: успех, 400, 401, 403, 404, 409; `Location` при создании; формат ошибок 401/403 |

@@ -29,7 +29,7 @@ import ru.mifi.learning.support.PostgresContainer;
 @DataJpaTest
 @AutoConfigureTestDatabase(replace = Replace.NONE)
 @ActiveProfiles("test")
-class QuizRepositoryTest implements PostgresContainer {
+class QuizRepositoryIT implements PostgresContainer {
 
   @Autowired TestEntityManager entityManager;
   @Autowired JdbcTemplate jdbc;

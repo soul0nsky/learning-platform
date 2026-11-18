@@ -17,8 +17,6 @@ public interface NotificationRepository extends JpaRepository<Notification, Long
 
   Optional<Notification> findByIdAndRecipientId(Long id, Long recipientId);
 
-  long countByRecipientIdAndReadFalse(Long recipientId);
-
   /** Идентификаторы студентов курса: без загрузки пользователей и записей. */
   @Query("select e.student.id from Enrollment e where e.course.id = :courseId")
   List<Long> findStudentIdsByCourseId(@Param("courseId") Long courseId);

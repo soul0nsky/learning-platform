@@ -48,7 +48,7 @@ import ru.mifi.learning.support.TestData;
  * вставляется репозиторием мимо сервисной проверки, а исключение переводится тем же вызовом, что и
  * в {@code GlobalExceptionHandler}.
  */
-class ConstraintMappingTest extends AbstractIntegrationTest {
+class ConstraintMappingIT extends AbstractIntegrationTest {
 
   @Autowired TagRepository tagRepository;
   @Autowired EnrollmentRepository enrollmentRepository;

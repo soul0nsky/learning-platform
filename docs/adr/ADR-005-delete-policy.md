@@ -14,7 +14,7 @@
   БД страхуют от гонки.
 - `@ManyToMany` без `CascadeType.REMOVE`: удаление курса чистит только строки `course_tag`.
 - `ON DELETE CASCADE` в БД (`@OnDelete`) для зависимых строк, которые не нужны без владельца и не нужны в памяти:
-  Profile и Notification (от User), LessonProgress (от Enrollment). `SchemaIntegrationTest` проверяет это через
+  Profile и Notification (от User), LessonProgress (от Enrollment). `SchemaIT` проверяет это через
   `information_schema.referential_constraints.delete_rule`.
 - Таблица поведения: [`../model.md`](../model.md), раздел «Каскады и удаление».
 

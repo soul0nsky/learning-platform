@@ -18,7 +18,7 @@ import ru.mifi.learning.support.PostgresContainer;
 @DataJpaTest
 @AutoConfigureTestDatabase(replace = Replace.NONE)
 @ActiveProfiles("test")
-class SchemaIntegrationTest implements PostgresContainer {
+class SchemaIT implements PostgresContainer {
 
   private static final List<String> TABLES =
       List.of(

@@ -158,8 +158,7 @@ class EnrollmentServiceIT extends AbstractEnrollmentIT {
   }
 
   @Test
-  @DisplayName(
-      "список студентов - не больше двух запросов к БД, число запросов не растёт со студентами")
+  @DisplayName("список студентов: число запросов к БД постоянное и не растёт со студентами")
   void students_listQueryCount_doesNotGrowWithStudents() {
     // arrange
     authenticateAs(teacher);
@@ -187,7 +186,7 @@ class EnrollmentServiceIT extends AbstractEnrollmentIT {
   }
 
   @Test
-  @DisplayName("список курсов студента - не больше двух запросов, не растёт с числом курсов")
+  @DisplayName("список курсов студента: число запросов постоянное и не растёт с числом курсов")
   void courses_ofStudentQueryCount_doesNotGrowWithCourses() {
     // arrange
     authenticateAs(student);

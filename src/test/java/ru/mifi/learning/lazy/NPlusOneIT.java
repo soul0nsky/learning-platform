@@ -41,7 +41,7 @@ class NPlusOneIT extends AbstractIntegrationTest {
 
   @Test
   @DisplayName("список курсов с преподавателем читается одним запросом выборки и одним count")
-  void courseList_usesSingleQuery() {
+  void courseList_usesSelectAndCountQueries() {
     // arrange
     statistics().clear();
 

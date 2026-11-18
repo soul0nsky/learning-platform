@@ -140,4 +140,15 @@ class CategoryControllerIT extends CourseContentIntegrationTest {
         .perform(delete("/api/categories/{id}", 9999).with(asUser(admin)))
         .andExpect(status().isNotFound());
   }
+
+  @Test
+  @DisplayName("сообщения валидации по-русски даже без Accept-Language и с Accept-Language: en")
+  void create_blankName_returnsRussianMessage() throws Exception {
+    mockMvc
+        .perform(
+            withJson(post("/api/categories"), asUser(admin), "{\"name\":\"\"}")
+                .header("Accept-Language", "en"))
+        .andExpect(status().isBadRequest())
+        .andExpect(jsonPath("$.fieldErrors[0].message").value("не должно быть пустым"));
+  }
 }

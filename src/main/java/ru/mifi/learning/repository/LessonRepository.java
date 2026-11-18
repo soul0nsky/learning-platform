@@ -14,8 +14,6 @@ public interface LessonRepository extends JpaRepository<Lesson, Long> {
   /** Уроки нескольких модулей одним запросом: второй шаг чтения курса со структурой. */
   List<Lesson> findByModuleIdInOrderByOrderIndexAscIdAsc(Collection<Long> moduleIds);
 
-  List<Lesson> findByModuleIdOrderByOrderIndexAscIdAsc(Long moduleId);
-
   /** Урок вместе с модулем и курсом: для проверки прав; преподаватель курса остаётся прокси. */
   @EntityGraph(attributePaths = {"module", "module.course"})
   Optional<Lesson> findWithCourseById(Long id);
