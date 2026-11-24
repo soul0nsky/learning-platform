@@ -30,16 +30,17 @@ flowchart LR
 | Пакет | Классов | Назначение |
 |---|---|---|
 | `config` | 1 | Описание OpenAPI |
-| `security` | 9 | JWT, цепочка фильтров, правила «чей ресурс» |
+| `security` | 8 | JWT, цепочка фильтров, правила «чей ресурс» |
 | `exception` | 12 | Иерархия бизнес-ошибок и формат ответа |
 | `entity` | 26 | 18 сущностей JPA, 5 перечислений, `@Embeddable`, 2 предка |
-| `repository` | 19 | Spring Data JPA и запросы-проекции |
+| `repository` | 18 | Spring Data JPA и запросы-проекции |
 | `dto` | 69 | Тела запросов и ответов (`record`) |
+| `dto.validation` | 2 | Проверка длины пароля в байтах UTF-8 |
 | `mapper` | 11 | MapStruct: сущности в DTO |
 | `service` | 17 интерфейсов | Контракты бизнес-операций |
 | `service.impl` | 26 | Реализации, помощники доступа и подсчётов |
 | `event` | 6 | Доменные события и слушатель |
-| `web` | 19 | REST-контроллеры |
+| `web` | 19 | 18 REST-контроллеров и разбор параметров страницы |
 | `seed` | 8 | Идемпотентный сидер демо-данных |
 
 ---
@@ -138,8 +139,8 @@ JWT-аутентификация и авторизация поверх Spring S
 
 ## `repository`
 
-Spring Data JPA: по одному интерфейсу на сущность (`ProfileRepository` и `AnswerOptionRepository` без собственных методов) и один класс
-аналитики. Какой метод что грузит, решает репозиторий ([ADR-004](adr/ADR-004-lazy-loading.md), числа запросов
+Spring Data JPA: 17 интерфейсов, по одному на сущность, кроме `AnswerOption` (варианты ответа сохраняются каскадом
+вместе с вопросом), `ProfileRepository` без собственных методов, и один класс аналитики. Какой метод что грузит, решает репозиторий ([ADR-004](adr/ADR-004-lazy-loading.md), числа запросов
 в [lazy-loading.md](lazy-loading.md)).
 
 | Класс | Что делает |
@@ -149,7 +150,7 @@ Spring Data JPA: по одному интерфейсу на сущность (`
 | `CourseModuleRepository` | Модули курса по порядку, `nextOrderIndex`, графы `course`/`quiz`, поиск модуля по тесту (`findByQuizId`, `findWithCourseAndQuizByQuizId`) |
 | `LessonRepository` | Уроки модулей одним запросом (`ModuleIdIn`), граф с модулем и курсом, `nextOrderIndex` |
 | `AssignmentRepository`, `SubmissionRepository` | Задания урока; решения со студентом/заданием в графе, максимальная оценка по заданию, `exists*`-проверки для блокировки удаления |
-| `QuizRepository`, `QuestionRepository`, `AnswerOptionRepository` | Тест с вопросами; вопросы с вариантами (одна коллекция в графе); вопрос с тестом и вариантами |
+| `QuizRepository`, `QuestionRepository` | Тест с вопросами; вопросы с вариантами (одна коллекция в графе); вопрос с тестом и вариантами |
 | `QuizSubmissionRepository` | Счётчик попыток, страницы попыток теста/студента, `exists*` по тесту, модулю и курсу, лучшие проценты студента по курсу |
 | `EnrollmentRepository` | Запись по студенту и курсу, страницы, граф с курсом и преподавателем; проекции `findStudentsOfCourse` и `findCoursesOfStudent` с прогрессом подзапросами в `SELECT` |
 | `LessonProgressRepository` | Проверка «урок пройден», число уроков курса, принадлежность урока курсу |

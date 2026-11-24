@@ -7,8 +7,8 @@
 | | |
 |---|---|
 | Стек | Java 17, Spring Boot 3.5, Spring Data JPA, Hibernate 6.6, PostgreSQL 17, Spring Security (JWT HS256), MapStruct, springdoc-openapi |
-| Сборка | Maven, Spotless (google-java-format), JaCoCo (порог 70 % строк, сборка падает ниже) |
-| Тесты | 347: около 50 unit-тестов без Spring и базы, около 300 интеграционных на PostgreSQL в Testcontainers; покрытие строк 95,5 % |
+| Сборка | Maven, Spotless (google-java-format), JaCoCo (порог 90 % строк и 75 % ветвлений, сборка падает ниже) |
+| Тесты | 369: 52 unit-теста без Spring и базы, 317 интеграционных на PostgreSQL в Testcontainers; покрытие строк 96,4 % |
 | Запуск | `docker compose up --build`: база, приложение и демо-данные одной командой |
 
 ## Быстрый старт
@@ -234,10 +234,10 @@ mvn verify          # нужен запущенный Docker
 
 Результаты прогона, что покрыто и как устроены тесты: [docs/testing.md](docs/testing.md).
 
-`.github/workflows/ci.yml` на push и pull request в `main` запускает `mvn verify` (Spotless, тесты,
-порог JaCoCo 70 %), публикует отчёт JaCoCo и собирает Docker-образ. `Dockerfile` двухэтапный: Maven-сборка, затем
-JRE 17 и непривилегированный пользователь. `docker-compose.yml` поднимает PostgreSQL с healthcheck и приложение,
-которое ждёт готовности базы.
+`.github/workflows/ci.yml` на push и pull request в `main` запускает `mvn verify` (Spotless, тесты, порог JaCoCo 90 % строк
+и 75 % ветвлений), публикует отчёт JaCoCo, поднимает стенд через `docker compose` и проверяет `/actuator/health` и `/api/courses`.
+`Dockerfile` двухэтапный: Maven-сборка, затем JRE 17 и непривилегированный пользователь. `docker-compose.yml` поднимает
+PostgreSQL с healthcheck и приложение, которое ждёт готовности базы.
 
 ## Ограничения
 

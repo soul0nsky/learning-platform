@@ -16,7 +16,7 @@
 Один контейнер на JVM: статическое поле `@ServiceConnection PostgreSQLContainer` в интерфейсе `PostgresContainer`,
 запуск в static-блоке. Бин в `@TestConfiguration` живёт столько же, сколько контекст, а у
 `@DataJpaTest` и `@SpringBootTest` контексты разные, и контейнеров стало бы несколько. Порог покрытия: JaCoCo
-не ниже 70 % строк, `jacoco:check` роняет сборку ниже порога. Тесты пишутся по схеме arrange / act / assert,
+не ниже 90 % строк и 75 % ветвлений, `jacoco:check` роняет сборку ниже порога. Тесты пишутся по схеме arrange / act / assert,
 имена `method_condition_result`.
 
 ## Отклонённые варианты

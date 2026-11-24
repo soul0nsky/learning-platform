@@ -12,7 +12,8 @@
   `condition: service_healthy`, `env_file: .env`, профиль `dev` с сидером). `docker compose up --build`
   даёт стенд, готовый к проверке.
 - `.github/workflows/ci.yml` на push и pull request в `main`: `mvn -B verify` (Spotless check, тесты с Testcontainers,
-  JaCoCo check), артефакт с отчётом JaCoCo, второй job собирает Docker-образ.
+  JaCoCo check), артефакт с отчётом JaCoCo; второй job собирает образ, поднимает `docker compose` с
+  `.env` из примера и своим `JWT_SECRET` и проверяет `/actuator/health` и `GET /api/courses`.
 - Проверка кода: Spotless (`check` в CI).
 
 ## Отклонённые варианты

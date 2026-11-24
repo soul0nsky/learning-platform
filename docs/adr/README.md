@@ -12,6 +12,6 @@
 | [ADR-006](ADR-006-jwt.md) | JWT HS256, Spring Security Resource Server, один секрет из `JWT_SECRET` |
 | [ADR-007](ADR-007-domain-events.md) | Уведомления создаёт слушатель доменных событий в той же транзакции |
 | [ADR-008](ADR-008-config-schema-seeds.md) | Профили dev/test/prod, схема через `ddl-auto`, идемпотентный Java-сидер, секреты в окружении |
-| [ADR-009](ADR-009-testing.md) | Тесты на Testcontainers PostgreSQL (без H2), JaCoCo не ниже 70 % строк |
+| [ADR-009](ADR-009-testing.md) | Тесты на Testcontainers PostgreSQL (без H2), JaCoCo не ниже 90 % строк и 75 % ветвлений |
 | [ADR-010](ADR-010-devops.md) | Multi-stage Dockerfile, compose (PostgreSQL + приложение), GitHub Actions: Spotless, тесты, JaCoCo, сборка образа |
 | [ADR-011](ADR-011-architecture.md) | Слои по пакетам, интерфейсы сервисов, `AccessPolicy`, MapStruct, DTO-`record` |
