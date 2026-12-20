@@ -1,5 +1,7 @@
 # Learning Platform: учебная платформа на JPA и Hibernate
 
+[![CI](https://github.com/soul0nsky/learning-platform/actions/workflows/ci.yml/badge.svg)](https://github.com/soul0nsky/learning-platform/actions/workflows/ci.yml)
+
 Бэкенд онлайн-платформы: курсы, модули и уроки, задания и решения, тесты с вопросами и вариантами ответов,
 запись на курс с прогрессом и сертификатом, отзывы, уведомления и аналитика. REST API с JWT, PostgreSQL,
 интеграционные тесты на Testcontainers.
@@ -16,7 +18,7 @@
 Нужны Docker и Docker Compose.
 
 ```bash
-git clone <url-репозитория> learning-platform && cd learning-platform
+git clone https://github.com/soul0nsky/learning-platform.git && cd learning-platform
 cp .env.example .env            # демо-значения; для своего стенда поменяйте пароли
 echo "JWT_SECRET=$(openssl rand -base64 48)" >> .env   # свой ключ подписи токенов
 docker compose up --build       # первая сборка 2-3 минуты
@@ -160,11 +162,13 @@ curl -s "$BASE/api/analytics/courses/1/top-students?limit=5" -H "Authorization: 
 | Уведомления | `GET /users/me/notifications?unread`; `PATCH /notifications/{id}` (`{"read":true}`) | вошедший, только свои |
 | Аналитика | `GET /analytics/courses/{id}`, `GET /analytics/courses/{id}/top-students?limit`; `GET /analytics/students/{id}` | преп. курса, A; свой, A |
 
-Пути из задания с глаголами заменены ресурсами: `POST /courses/{id}/enrollments` вместо
-`POST /courses/{id}/enroll?user=` (студент берётся из токена, администратор передаёт `studentId` в теле),
-`POST /assignments/{id}/submissions` вместо `POST /assignments/{id}/submit`, `GET /users/{id}/submissions` вместо
-`GET /users/{id}/assignments`. Отметка урока, сертификат, оценка и прочтение уведомления тоже идут через `PUT`,
-`POST` или `PATCH` ресурса.
+Примеры путей из ТЗ сделаны ресурсами, без глаголов в адресе: действие задаёт HTTP-метод.
+
+| В ТЗ | У нас |
+|---|---|
+| `POST /courses/{id}/enroll?user=` | `POST /courses/{id}/enrollments`, студент берётся из токена; администратор передаёт `studentId` в теле |
+| `POST /assignments/{id}/submit` | `POST /assignments/{id}/submissions` |
+| `GET /users/{id}/assignments` | `GET /users/{id}/submissions` |
 
 ## Где в коде ORM-темы
 
