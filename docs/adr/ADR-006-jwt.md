@@ -1,14 +1,13 @@
 # ADR-006: JWT HS256 внутри одного приложения
 
-Статус: принято.
-
-## Контекст
-Задание допускает JWT или сессии. Токен выпускает и проверяет одно и то же приложение.
+## Задание
+Spring Security с JWT или сессиями, разграничение доступа студента и преподавателя. Токен выпускает и проверяет
+одно и то же приложение.
 
 ## Решение
 Spring Security Resource Server и `NimbusJwtEncoder`/`NimbusJwtDecoder` с одним секретом HS256 из `JWT_SECRET`.
 Для HS256 в заголовке нужен `JwsHeader.with(MacAlgorithm.HS256)`, иначе энкодер не находит ключ подписи
-(`Failed to select a JWK signing key`). Регистрация создаёт только STUDENT; TEACHER и ADMIN создаёт ADMIN; первого
+(`Failed to select a JWK signing key`). Регистрация создаёт только STUDENT, TEACHER и ADMIN создаёт ADMIN, первого
 ADMIN создаёт сидер.
 
 ## Отклонённые варианты
