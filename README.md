@@ -15,7 +15,10 @@
 
 ## Быстрый старт
 
-Нужны Docker и Docker Compose.
+Нужны git, Docker и openssl. Docker Desktop для macOS и Windows или Docker Engine с плагином Compose для Linux:
+<https://docs.docker.com/get-docker/>. Перед запуском Docker должен работать (на macOS и Windows значок кита
+в строке меню). git и openssl на macOS и Linux обычно уже стоят; на Windows команды выполняются в Git Bash,
+он ставится вместе с <https://git-scm.com/download/win>.
 
 ```bash
 git clone https://github.com/soul0nsky/learning-platform.git && cd learning-platform
@@ -23,6 +26,8 @@ cp .env.example .env            # демо-значения; для своего
 echo "JWT_SECRET=$(openssl rand -base64 48)" >> .env   # свой ключ подписи токенов
 docker compose up --build       # первая сборка 2-3 минуты
 ```
+
+Без openssl ключом подойдёт любая случайная строка длиной от 64 символов: впишите её в `.env` после `JWT_SECRET=`.
 
 | Что | Адрес |
 |---|---|
@@ -257,7 +262,7 @@ PostgreSQL с healthcheck и приложение, которое ждёт го�
 
 | Документ | О чём |
 |---|---|
-| [docs/model.md](docs/model.md) | ER-диаграмма, сущности, связи, каскады, уникальность, отличия от исходной диаграммы |
+| [docs/model.md](docs/model.md) | ER-диаграмма, сущности, связи, каскады, уникальность, отличия от модели в задании |
 | [docs/lazy-loading.md](docs/lazy-loading.md) | LIE и N+1: приёмы и число запросов |
 | [docs/testing.md](docs/testing.md) | отчёт о прогоне тестов |
 | [docs/modules.md](docs/modules.md) | описание каждого пакета |
