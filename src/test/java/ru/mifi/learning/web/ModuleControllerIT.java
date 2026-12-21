@@ -23,7 +23,7 @@ class ModuleControllerIT extends CourseContentIntegrationTest {
   }
 
   @Test
-  @DisplayName("добавление модуля: 201, Location, индекс по умолчанию - следом за последним")
+  @DisplayName("добавление модуля: 201, Location, по умолчанию модуль встаёт следом за последним")
   void addModule_asCourseTeacher_returns201WithDefaultOrder() throws Exception {
     // arrange
     Course course = courseWithLesson(teacher);

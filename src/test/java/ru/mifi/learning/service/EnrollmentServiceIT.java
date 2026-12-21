@@ -262,7 +262,7 @@ class EnrollmentServiceIT extends AbstractEnrollmentIT {
   }
 
   @Test
-  @DisplayName("итоговая оценка - среднее лучших попыток по тестам курса")
+  @DisplayName("итоговая оценка равна среднему лучших попыток по тестам курса")
   void issueCertificate_withQuizAttempts_averagesBestAttempts() {
     // arrange
     Course twoModules = saveCourse(teacher, 2, 1);

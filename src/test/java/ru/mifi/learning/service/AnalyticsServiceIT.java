@@ -257,7 +257,7 @@ class AnalyticsServiceIT extends AbstractEnrollmentIT {
   }
 
   @Test
-  @DisplayName("успеваемость несуществующего пользователя для администратора - 404")
+  @DisplayName("успеваемость несуществующего пользователя для администратора 404")
   void studentPerformance_unknownUser_throwsNotFound() {
     // arrange
     authenticateAs(admin);

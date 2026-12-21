@@ -94,7 +94,7 @@ class TagControllerIT extends CourseContentIntegrationTest {
   }
 
   @Test
-  @DisplayName("удаление тега: несуществующий - 404, студент - 403")
+  @DisplayName("удаление тега: несуществующий 404, студент 403")
   void delete_unknownOrAsStudent_returns404And403() throws Exception {
     mockMvc
         .perform(delete("/api/tags/{id}", 9999).with(asUser(admin)))

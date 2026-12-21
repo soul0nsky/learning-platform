@@ -163,7 +163,7 @@ class AssignmentControllerIT extends AssignmentIntegrationTest {
   }
 
   @Test
-  @DisplayName("максимум ниже выставленной оценки: 409 MAX_SCORE_BELOW_GRADES, выше - 200")
+  @DisplayName("максимум ниже выставленной оценки: 409 MAX_SCORE_BELOW_GRADES, не ниже 200")
   void patch_maxScoreBelowExistingGrade_returns409() throws Exception {
     // arrange
     Submission submission = saveSubmission(assignmentId, enrolledStudent());

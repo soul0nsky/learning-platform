@@ -144,7 +144,7 @@ class CourseServiceIT extends AbstractIntegrationTest {
   }
 
   @Test
-  @DisplayName("страница каталога с категориями, преподавателями и тегами - без N+1")
+  @DisplayName("страница каталога с категориями, преподавателями и тегами загружается без N+1")
   void list_pageOfCourses_loadsRelationsWithoutNPlusOne() {
     // arrange
     User teacher = saveUser(Role.TEACHER);

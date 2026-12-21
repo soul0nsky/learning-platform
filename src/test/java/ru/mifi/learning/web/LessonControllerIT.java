@@ -93,7 +93,7 @@ class LessonControllerIT extends CourseContentIntegrationTest {
   }
 
   @Test
-  @DisplayName("PATCH урока меняет только переданные поля; чужой преподаватель - 403")
+  @DisplayName("PATCH урока меняет только переданные поля; чужой преподаватель 403")
   void patch_partialUpdate_changesOnlyGivenFields() throws Exception {
     mockMvc
         .perform(

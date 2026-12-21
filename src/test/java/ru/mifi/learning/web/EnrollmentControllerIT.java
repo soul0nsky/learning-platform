@@ -139,7 +139,7 @@ class EnrollmentControllerIT extends AbstractEnrollmentIT {
   }
 
   @Test
-  @DisplayName("запись без токена - 401, на несуществующий курс - 404")
+  @DisplayName("запись без токена 401, на несуществующий курс 404")
   void enroll_noTokenOrUnknownCourse_returns401And404() throws Exception {
     mockMvc
         .perform(post("/api/courses/{id}/enrollments", course.getId()))
@@ -214,7 +214,7 @@ class EnrollmentControllerIT extends AbstractEnrollmentIT {
   }
 
   @Test
-  @DisplayName("отписка без записи - 404 ENROLLMENT_NOT_FOUND, завершённая запись - 409")
+  @DisplayName("отписка без записи 404 ENROLLMENT_NOT_FOUND, завершённая запись 409")
   void unenroll_missingOrCompleted_returns404And409() throws Exception {
     // act + assert: записи нет
     mockMvc
@@ -280,8 +280,7 @@ class EnrollmentControllerIT extends AbstractEnrollmentIT {
   }
 
   @Test
-  @DisplayName(
-      "список студентов: чужой преподаватель и студент - 403, нет курса - 404, без токена - 401")
+  @DisplayName("список студентов: чужой преподаватель и студент 403, нет курса 404, без токена 401")
   void students_forbiddenNotFoundUnauthorized() throws Exception {
     // arrange
     User foreignTeacher = saveUser(Role.TEACHER);
@@ -366,7 +365,7 @@ class EnrollmentControllerIT extends AbstractEnrollmentIT {
   }
 
   @Test
-  @DisplayName("курсы студента: чужой - 403, нет пользователя - 404, без токена - 401")
+  @DisplayName("курсы студента: чужой 403, нет пользователя 404, без токена 401")
   void courses_ofStudent_forbiddenNotFoundUnauthorized() throws Exception {
     // arrange
     User other = saveUser(Role.STUDENT);

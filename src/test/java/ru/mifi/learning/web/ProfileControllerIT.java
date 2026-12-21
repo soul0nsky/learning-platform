@@ -41,7 +41,7 @@ class ProfileControllerIT extends AbstractIntegrationTest {
   }
 
   @Test
-  @DisplayName("чужой профиль студенту недоступен: 403, администратору - 200")
+  @DisplayName("чужой профиль студенту недоступен: 403, администратору 200")
   void get_foreignProfile_forbiddenForStudentAllowedForAdmin() throws Exception {
     // arrange
     User other = saveUser(Role.STUDENT);

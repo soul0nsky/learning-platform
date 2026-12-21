@@ -140,7 +140,7 @@ class CourseControllerIT extends CourseContentIntegrationTest {
   }
 
   @Test
-  @DisplayName("модули и уроки приходят в порядке orderIndex, без индекса - в конец")
+  @DisplayName("модули и уроки приходят в порядке orderIndex, без индекса встают в конец")
   void addModuleAndLessons_structureReturnedInOrder() throws Exception {
     // arrange
     long courseId =
@@ -194,7 +194,7 @@ class CourseControllerIT extends CourseContentIntegrationTest {
   }
 
   @Test
-  @DisplayName("преподаватель курса меняет описание, администратор - преподавателя курса")
+  @DisplayName("преподаватель курса меняет описание, администратор меняет преподавателя")
   void patch_changeTeacher_returns200() throws Exception {
     // arrange
     Course course = emptyCourse(teacher);
@@ -470,7 +470,7 @@ class CourseControllerIT extends CourseContentIntegrationTest {
   }
 
   @Test
-  @DisplayName("PUT тегов заменяет набор; неизвестный тег - 404; чужой преподаватель - 403")
+  @DisplayName("PUT тегов заменяет набор; неизвестный тег 404; чужой преподаватель 403")
   void replaceTags_replacesSetAndValidates() throws Exception {
     // arrange
     Course course = emptyCourse(teacher);

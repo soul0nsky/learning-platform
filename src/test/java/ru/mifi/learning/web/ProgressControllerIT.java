@@ -68,7 +68,7 @@ class ProgressControllerIT extends AbstractEnrollmentIT {
   }
 
   @Test
-  @DisplayName("чужая запись - 403 NOT_ENROLLED, преподаватель - 403, без токена - 401")
+  @DisplayName("чужая запись 403 NOT_ENROLLED, преподаватель 403, без токена 401")
   void completion_foreignOrWrongRole_returns403And401() throws Exception {
     // arrange
     User other = saveUser(Role.STUDENT);
@@ -89,7 +89,7 @@ class ProgressControllerIT extends AbstractEnrollmentIT {
   }
 
   @Test
-  @DisplayName("урок другого курса - 400, несуществующие запись или урок - 404")
+  @DisplayName("урок другого курса 400, несуществующие запись или урок 404")
   void completion_wrongLessonOrUnknownIds_returns400And404() throws Exception {
     // arrange
     Course foreign = saveCourse(teacher, 1, 1);
@@ -112,7 +112,7 @@ class ProgressControllerIT extends AbstractEnrollmentIT {
   }
 
   @Test
-  @DisplayName("сертификат без всех пройденных уроков - 409 COURSE_NOT_FINISHED")
+  @DisplayName("сертификат без всех пройденных уроков 409 COURSE_NOT_FINISHED")
   void certificate_notFinished_returns409() throws Exception {
     // arrange
     complete(enrollment, lessons.get(0));
@@ -129,7 +129,7 @@ class ProgressControllerIT extends AbstractEnrollmentIT {
   }
 
   @Test
-  @DisplayName("все уроки пройдены: 201, UUID-код, запись COMPLETED; повтор - 409, отписка - 409")
+  @DisplayName("все уроки пройдены: 201, UUID-код, запись COMPLETED; повтор 409, отписка 409")
   void certificate_finished_returns201_thenConflicts() throws Exception {
     // arrange
     lessons.forEach(lesson -> complete(enrollment, lesson));
@@ -165,7 +165,7 @@ class ProgressControllerIT extends AbstractEnrollmentIT {
   }
 
   @Test
-  @DisplayName("сертификат: студент и чужой преподаватель - 403, нет записи - 404")
+  @DisplayName("сертификат: студент и чужой преподаватель 403, нет записи 404")
   void certificate_forbiddenAndNotFound() throws Exception {
     // arrange
     User foreignTeacher = saveUser(Role.TEACHER);
@@ -190,7 +190,7 @@ class ProgressControllerIT extends AbstractEnrollmentIT {
   }
 
   @Test
-  @DisplayName("студент видит свои сертификаты, чужие - 403, администратор видит любые")
+  @DisplayName("студент видит свои сертификаты, чужие 403, администратор видит любые")
   void certificates_ofStudent_ownOrAdmin() throws Exception {
     // arrange
     lessons.forEach(lesson -> complete(enrollment, lesson));

@@ -86,7 +86,7 @@ class CategoryControllerIT extends CourseContentIntegrationTest {
   }
 
   @Test
-  @DisplayName("переименование категории: 200; своё же имя - не конфликт; чужое - 409")
+  @DisplayName("переименование категории: 200; своё же имя тоже 200; чужое 409")
   void update_rename_returns200Or409() throws Exception {
     // arrange
     Category other = categoryRepository.save(new Category("Other"));

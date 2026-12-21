@@ -137,7 +137,7 @@ class UserControllerIT extends AbstractIntegrationTest {
   }
 
   @Test
-  @DisplayName("создание без роли возвращает 400, с занятым e-mail - 409")
+  @DisplayName("создание без роли возвращает 400, с занятым e-mail 409")
   void create_missingRoleOrTakenEmail_returns400And409() throws Exception {
     // arrange
     String noRole = "{\"name\":\"Tom\",\"email\":\"tom@example.com\",\"password\":\"password123\"}";
@@ -256,7 +256,7 @@ class UserControllerIT extends AbstractIntegrationTest {
   }
 
   @Test
-  @DisplayName("PATCH с невалидными полями возвращает 400, с чужим id - 403")
+  @DisplayName("PATCH с невалидными полями возвращает 400, с чужим id 403")
   void update_invalidBodyOrForeignUser_returns400And403() throws Exception {
     // arrange
     User other = saveUser(Role.STUDENT);
@@ -317,7 +317,7 @@ class UserControllerIT extends AbstractIntegrationTest {
   }
 
   @Test
-  @DisplayName("удаление: несуществующий id - 404, студент - 403")
+  @DisplayName("удаление: несуществующий id 404, студент 403")
   void delete_unknownIdOrAsStudent_returns404And403() throws Exception {
     mockMvc
         .perform(delete("/api/users/{id}", 9999).with(asUser(admin)))

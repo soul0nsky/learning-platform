@@ -46,7 +46,7 @@ class AnalyticsControllerIT extends AbstractIntegrationTest {
   }
 
   @Test
-  @DisplayName("статистика курса: администратору доступна, без токена - 401, студенту - 403")
+  @DisplayName("статистика курса: администратору доступна, без токена 401, студенту 403")
   void courseStats_adminStudentAnonymous_returns200And403And401() throws Exception {
     mockMvc
         .perform(get(COURSE_STATS, course.getId()).with(asUser(admin)))
@@ -58,7 +58,7 @@ class AnalyticsControllerIT extends AbstractIntegrationTest {
   }
 
   @Test
-  @DisplayName("статистика курса: чужой преподаватель - 403 NOT_COURSE_TEACHER")
+  @DisplayName("статистика курса: чужой преподаватель 403 NOT_COURSE_TEACHER")
   void courseStats_otherTeacher_returns403() throws Exception {
     // arrange
     User other = saveUser(Role.TEACHER);
@@ -71,7 +71,7 @@ class AnalyticsControllerIT extends AbstractIntegrationTest {
   }
 
   @Test
-  @DisplayName("статистика курса: нет курса - 404 COURSE_NOT_FOUND")
+  @DisplayName("статистика курса: нет курса 404 COURSE_NOT_FOUND")
   void courseStats_notFound_returns404() throws Exception {
     mockMvc
         .perform(get(COURSE_STATS, 999_999).with(asUser(teacher)))
@@ -89,7 +89,7 @@ class AnalyticsControllerIT extends AbstractIntegrationTest {
   }
 
   @Test
-  @DisplayName("рейтинг: limit вне диапазона 1..50 - 400")
+  @DisplayName("рейтинг: limit вне диапазона 1..50 даёт 400")
   void topStudents_limitOutOfRange_returns400() throws Exception {
     mockMvc
         .perform(get(TOP_STUDENTS, course.getId()).param("limit", "0").with(asUser(teacher)))
@@ -100,7 +100,7 @@ class AnalyticsControllerIT extends AbstractIntegrationTest {
   }
 
   @Test
-  @DisplayName("успеваемость: студент смотрит себя - 200")
+  @DisplayName("успеваемость: студент получает свою, 200")
   void studentPerformance_self_returns200() throws Exception {
     mockMvc
         .perform(get(STUDENT, student.getId()).with(asUser(student)))
@@ -111,7 +111,7 @@ class AnalyticsControllerIT extends AbstractIntegrationTest {
 
   @Test
   @DisplayName(
-      "успеваемость: чужого студента смотреть нельзя - 403, администратор может, несуществующий - 404")
+      "успеваемость: чужого студента смотреть нельзя, 403; администратор может; несуществующий 404")
   void studentPerformance_foreign_returns403() throws Exception {
     // arrange
     User other = saveUser(Role.STUDENT);
