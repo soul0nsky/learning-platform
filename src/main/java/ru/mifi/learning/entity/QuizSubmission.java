@@ -67,7 +67,7 @@ public class QuizSubmission extends BaseEntity {
   @Column(name = "taken_at", nullable = false)
   private Instant takenAt;
 
-  /** Без cascade REMOVE: варианты принадлежат вопросам, а не попытке. */
+  /** Без cascade REMOVE: варианты принадлежат вопросам, удаление попытки их не трогает. */
   @ManyToMany(fetch = FetchType.LAZY)
   @JoinTable(
       name = "quiz_submission_answers",

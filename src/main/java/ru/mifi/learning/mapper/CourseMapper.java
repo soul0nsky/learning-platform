@@ -78,7 +78,7 @@ public interface CourseMapper {
         lessonsByModuleId.getOrDefault(module.getId(), List.of()).stream()
             .map(this::toLessonSummary)
             .toList();
-    // У модуля без теста quiz равен null, а не прокси: колонка quiz_id пуста.
+    // У модуля без теста quiz равен null: колонка quiz_id пуста, и прокси не создаётся.
     QuizRef quiz = module.getQuiz() == null ? null : toQuizRef(module.getQuiz());
     return new ModuleDetails(
         module.getId(), module.getTitle(), module.getOrderIndex(), quiz, lessons);

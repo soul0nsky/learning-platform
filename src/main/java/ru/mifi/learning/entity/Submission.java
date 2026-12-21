@@ -58,7 +58,7 @@ public class Submission extends BaseEntity {
   @Column(nullable = false, length = 32)
   private SubmissionStatus status = SubmissionStatus.SUBMITTED;
 
-  /** Диапазон 0..maxScore проверяет сервис: предел задан в задании, а не здесь. */
+  /** Диапазон 0..maxScore проверяет сервис, потому что предел задан в задании. */
   private Integer score;
 
   @Column(columnDefinition = "TEXT")
