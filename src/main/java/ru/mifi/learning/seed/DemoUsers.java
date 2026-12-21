@@ -21,7 +21,8 @@ class DemoUsers {
   private final SeedSecurity security;
 
   DemoAccounts create(String password) {
-    // Первого пользователя некому создавать: сервис не проверяет вызывающего, поэтому без токена.
+    // Администратор создаётся без токена: других пользователей ещё нет, а create не проверяет
+    // вызывающего.
     UserResponse admin =
         userService.create(
             new CreateUserRequest("Администратор", "admin@demo.local", password, Role.ADMIN));

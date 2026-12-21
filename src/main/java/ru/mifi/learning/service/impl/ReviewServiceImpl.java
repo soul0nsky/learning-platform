@@ -47,7 +47,7 @@ public class ReviewServiceImpl implements ReviewService {
           "ALREADY_REVIEWED", "Студент " + studentId + " уже оставил отзыв о курсе " + courseId);
     }
     User student = findOrThrow(userRepository, studentId, "User");
-    // saveAndFlush: дубль из гонки падает на уникальном ограничении здесь, а не при коммите.
+    // saveAndFlush сразу отправляет INSERT: дубль из гонки падает на ограничении в этом методе.
     CourseReview review =
         reviewRepository.saveAndFlush(
             new CourseReview(course, student, request.rating(), request.comment()));

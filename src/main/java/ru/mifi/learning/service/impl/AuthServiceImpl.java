@@ -34,7 +34,7 @@ public class AuthServiceImpl implements AuthService {
   @Transactional(readOnly = true)
   public TokenResponse login(LoginRequest request) {
     String email = request.email().trim().toLowerCase(Locale.ROOT);
-    // Одинаковый ответ для «нет такого e-mail» и «неверный пароль»: не раскрываем, кто
+    // Ответ одинаков для неизвестного e-mail и неверного пароля, чтобы не выдать, кто
     // зарегистрирован.
     User user =
         userRepository

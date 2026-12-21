@@ -9,7 +9,7 @@ import org.hibernate.exception.ConstraintViolationException;
  * список.
  *
  * <p>Уникальность колонок {@code @OneToOne} (модуль и тест, запись и сертификат) Hibernate задаёт
- * сам и называет по-разному в режимах create и update, поэтому её не маппим: эти дубли отсекает
+ * сам и называет по-разному в режимах create и update, поэтому она не маппится: эти дубли отсекает
  * сервис, а ограничение БД остаётся страховкой с общим кодом.
  */
 public final class ConstraintErrorCodes {

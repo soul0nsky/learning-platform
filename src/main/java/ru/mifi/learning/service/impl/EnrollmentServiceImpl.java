@@ -60,7 +60,7 @@ public class EnrollmentServiceImpl implements EnrollmentService {
     if (enrollmentRepository.existsByStudentIdAndCourseId(targetId, courseId)) {
       throw alreadyEnrolled(targetId, courseId);
     }
-    // saveAndFlush: дубль из гонки падает на уникальном ограничении здесь, а не при коммите.
+    // saveAndFlush сразу отправляет INSERT: дубль из гонки падает на ограничении в этом методе.
     Enrollment enrollment =
         enrollmentRepository.saveAndFlush(new Enrollment(student, course, Instant.now()));
     eventPublisher.publishEvent(
@@ -83,7 +83,7 @@ public class EnrollmentServiceImpl implements EnrollmentService {
       throw new ConflictException(
           "ENROLLMENT_COMPLETED", "Курс уже завершён, отписаться от него нельзя");
     }
-    // прогресс удаляет база (ON DELETE CASCADE), отдельных DELETE по урокам нет
+    // Прогресс удаляет база (ON DELETE CASCADE), отдельных DELETE по урокам нет.
     enrollmentRepository.delete(enrollment);
     log.info("enrollment deleted student={} course={}", studentId, courseId);
   }

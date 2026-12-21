@@ -91,7 +91,8 @@ public class CourseServiceImpl implements CourseService {
   public CourseDetails update(Long id, CourseUpdateRequest request) {
     Course course = findOrThrow(courseRepository, id, "Course");
     accessPolicy.requireCourseTeacherOrAdmin(course);
-    // Hibernate берёт версию из снимка загрузки и присвоенную вручную игнорирует: сравниваем сами.
+    // Hibernate берёт версию из снимка загрузки и присвоенную вручную игнорирует, поэтому версия
+    // сравнивается здесь.
     if (!request.version().equals(course.getVersion())) {
       throw new ConflictException(
           "STALE_VERSION", "Курс изменён другим пользователем: загрузите его заново");
@@ -149,10 +150,12 @@ public class CourseServiceImpl implements CourseService {
   private CourseDetails loadDetails(Long id) {
     Course course =
         courseRepository.findDetailsById(id).orElseThrow(() -> new NotFoundException("Course", id));
-    // теги тем же экземпляром, отдельным запросом: в одном графе с модулями они задвоили бы список
+    // Теги грузятся в тот же экземпляр отдельным запросом: в одном графе с модулями они задвоили бы
+    // список модулей.
     courseRepository.findAllWithTagsByIdIn(List.of(id));
     List<Long> moduleIds = course.getModules().stream().map(CourseModule::getId).toList();
-    // Пустой IN бесполезен, а на части диалектов падает: модулей нет, уроки не запрашиваем.
+    // Без модулей уроки не запрашиваются: пустой IN ничего не вернёт, а часть диалектов на нём
+    // падает.
     Map<Long, List<Lesson>> lessonsByModule =
         moduleIds.isEmpty()
             ? Map.of()

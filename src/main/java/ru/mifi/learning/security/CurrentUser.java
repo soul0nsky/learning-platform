@@ -9,8 +9,8 @@ import ru.mifi.learning.entity.Role;
 import ru.mifi.learning.exception.UnauthorizedException;
 
 /**
- * Пользователь текущего запроса из токена. Вызывать только на защищённых эндпойнтах: на анониме
- * бросает 401, а не NPE.
+ * Пользователь текущего запроса из токена. Вызывать только на защищённых эндпойнтах: анонимный
+ * запрос получает 401.
  */
 @Component
 public class CurrentUser {

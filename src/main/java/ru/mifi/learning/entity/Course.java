@@ -118,8 +118,7 @@ public class Course extends BaseEntity {
 
   public void addTag(Tag tag) {
     tags.add(tag);
-    // обратную коллекцию не трогаем, если она не загружена: иначе обращение к ней потянет все курсы
-    // тега
+    // Обратная коллекция меняется только загруженной: обращение загрузило бы все курсы тега.
     if (Hibernate.isInitialized(tag.getCourses())) {
       tag.getCourses().add(this);
     }

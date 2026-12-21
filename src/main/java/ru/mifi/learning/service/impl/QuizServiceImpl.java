@@ -72,7 +72,7 @@ public class QuizServiceImpl implements QuizService {
       throw NotFoundException.withMessage("Quiz", "У модуля " + moduleId + " нет теста");
     }
     access.requireUnlocked(quiz.getId());
-    // Владелец связи модуль; orphanRemoval удалит тест с вопросами и вариантами.
+    // Связью владеет модуль, поэтому orphanRemoval удалит тест с вопросами и вариантами.
     module.setQuiz(null);
     log.info("quiz deleted id={} module={}", quiz.getId(), moduleId);
   }

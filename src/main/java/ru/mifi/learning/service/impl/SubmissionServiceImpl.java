@@ -54,7 +54,7 @@ public class SubmissionServiceImpl implements SubmissionService {
     User student = findOrThrow(userRepository, studentId, "User");
     Instant submittedAt = Instant.now();
     boolean late = assignment.getDueDate() != null && submittedAt.isAfter(assignment.getDueDate());
-    // saveAndFlush: дубль из гонки падает на уникальном ограничении здесь, а не при коммите.
+    // saveAndFlush сразу отправляет INSERT: дубль из гонки падает на ограничении в этом методе.
     Submission submission =
         submissionRepository.saveAndFlush(
             new Submission(assignment, student, content, submittedAt, late));
@@ -104,7 +104,7 @@ public class SubmissionServiceImpl implements SubmissionService {
   @Transactional(readOnly = true)
   public PageResponse<SubmissionResponse> mySubmissions(Long userId, Pageable pageable) {
     accessPolicy.requireSelfOrAdmin(userId);
-    // Пользователь загружается первым: студент в строках страницы тот же, берётся из контекста.
+    // Пользователь загружается первым, и строки страницы берут того же студента из контекста.
     findOrThrow(userRepository, userId, "User");
     Page<Submission> page = submissionRepository.findByStudentId(userId, pageable);
     return PageResponse.of(page.map(mapper::toResponse));

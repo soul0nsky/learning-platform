@@ -63,7 +63,7 @@ public class QuizAttemptServiceImpl implements QuizAttemptService {
     Set<AnswerOption> selected = resolveSelected(questions, answers);
     Score score = scoring.score(questions.stream().map(this::toScored).toList(), answers);
     QuizSubmission submission = newSubmission(quiz, studentId, attemptNo, score, selected);
-    // saveAndFlush: дубль из гонки падает на уникальном ограничении здесь, а не при коммите.
+    // saveAndFlush сразу отправляет INSERT: дубль из гонки падает на ограничении в этом методе.
     submissionRepository.saveAndFlush(submission);
     announceResult(submission, quizId, studentId);
     return mapper.toResult(submission);
