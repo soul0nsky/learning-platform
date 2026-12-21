@@ -8,7 +8,7 @@
 Слои по пакетам `ru.mifi.learning.{config, security, web, service, service.impl, repository, entity, dto, mapper,
 exception, event, seed}`: `web` (контроллеры) зависит от `service` (интерфейсы), `service` от `repository`.
 Сервис на агрегат (`CourseService`, `EnrollmentService`, `AssignmentService`, `QuizService`, `ReviewService`,
-`AnalyticsService`, `UserService`). Правила доступа собраны в `AccessPolicy`, а не размазаны по `if` в каждом
+`AnalyticsService`, `UserService`). Правила доступа собраны в `AccessPolicy`, чтобы не повторять `if` в каждом
 сервисе. Подсчёт теста выполняет `QuizScoringService`, чистый класс без зависимостей. DTO объявлены как `record`,
 маппинг делает MapStruct. Поиск сущности или ответ 404 даёт один helper (`findOrThrow`). Конструкторы создаёт
 `@RequiredArgsConstructor`, поля `private final`. Методы не длиннее 30 строк, классы не длиннее 200.

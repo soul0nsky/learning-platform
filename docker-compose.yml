@@ -16,7 +16,7 @@ services:
     build: .
     env_file: .env
     environment:
-      # внутри сети compose база доступна по имени сервиса, а не по localhost
+      # внутри сети compose база доступна по имени сервиса db
       DB_URL: jdbc:postgresql://db:5432/${POSTGRES_DB}
     depends_on:
       db:

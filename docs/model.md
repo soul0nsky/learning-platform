@@ -8,7 +8,7 @@
 
 - Предки: `@MappedSuperclass Auditable` (`created_at`, `updated_at` через `@CreationTimestamp` / `@UpdateTimestamp`,
   `equals`/`hashCode` по `id` с учётом прокси) и `@MappedSuperclass BaseEntity extends Auditable` (`id`, `IDENTITY`).
-  `Profile` наследует `Auditable`, а не `BaseEntity`: его ключ задаёт `@MapsId`.
+  `Profile` наследует `Auditable` без `BaseEntity`, потому что его ключ задаёт `@MapsId`.
 - Все `@ManyToOne` и `@OneToOne` объявлены `fetch = LAZY`, EAGER нет ([ADR-004](adr/ADR-004-lazy-loading.md),
   [lazy-loading.md](lazy-loading.md)).
 - Перечисления хранятся строкой (`@Enumerated(STRING)`), колонка длиной 32.
@@ -208,7 +208,7 @@ private Enrollment enrollment;
 
 ### Один ко многим
 
-Сторона «многие» это `@ManyToOne(fetch = LAZY, optional = ...)` с FK, сторона «один» это `@OneToMany(mappedBy)` там,
+Сторона «многие» объявлена как `@ManyToOne(fetch = LAZY, optional = ...)` с FK, сторона «один» как `@OneToMany(mappedBy)` там,
 где коллекция нужна в домене. Примеры (владелец коллекции, затем элементы): `Category` и `Course`, `User` (teacher) и `Course`, `Course` и `CourseModule`,
 `CourseModule` и `Lesson`, `Lesson` и `Assignment`, `Assignment` и `Submission`, `Quiz` и `Question`,
 `Question` и `AnswerOption`, `Course` и `CourseReview`, `User` и `Notification`, `Enrollment` и `LessonProgress`.
@@ -271,7 +271,7 @@ private Course course;
 
 ## Каскады и удаление
 
-Принципы: [ADR-005](adr/ADR-005-delete-policy.md). Каскад ORM (`ALL` + `orphanRemoval`) идёт только по композиции
+Принципы описаны в [ADR-005](adr/ADR-005-delete-policy.md). Каскад ORM (`ALL` + `orphanRemoval`) идёт только по композиции
 структуры курса; данные студентов не удаляются каскадом никогда.
 
 **Каскадится по структуре (ORM):**
@@ -286,7 +286,7 @@ private Course course;
 |---|---|---|
 | `Profile` | `User` | профиль не живёт без пользователя |
 | `Notification` | `User` | уведомления удаляются вместе с получателем |
-| `LessonProgress` | `Enrollment` | отписка одним `DELETE`, а не N запросами; в `Enrollment.progress` каскада ORM нет |
+| `LessonProgress` | `Enrollment` | отписка удаляет прогресс одним `DELETE` в базе; в `Enrollment.progress` каскада ORM нет |
 
 **Даёт 409 (проверка в сервисе; внешние ключи БД страхуют от гонки):**
 
@@ -307,8 +307,8 @@ private Course course;
 
 ## Уникальность
 
-Все `UNIQUE` заданы через `@UniqueConstraint(name = ...)`, а не `@Column(unique = true)`: иначе PostgreSQL сам
-назовёт ограничение (`users_email_key`), и преобразование нарушения в код ошибки по имени станет хрупким.
+Все `UNIQUE` заданы через `@UniqueConstraint(name = ...)`. С `@Column(unique = true)` PostgreSQL сам
+назвал бы ограничение (`users_email_key`), и преобразование нарушения в код ошибки по имени стало бы хрупким.
 Соответствие имени коду задаёт `exception/ConstraintErrorCodes.java`; нарушение приходит как HTTP 409
 (`DataIntegrityViolationException` обрабатывает `GlobalExceptionHandler`), неизвестное имя даёт `CONSTRAINT_VIOLATION`.
 
@@ -330,7 +330,7 @@ private Course course;
 `@UniqueConstraint`; имя получается разным в режимах `create` (`<таблица>_<колонка>_key`) и `update`
 (`uk<хеш>`). Поэтому две уникальности 1-1 по имени не маппятся, а коды дублей дают проверки в сервисах.
 
-Дополнительно: Hibernate 6.6 генерирует `CHECK` для `@Enumerated(STRING)` (`users_role_check ... IN (...)`).
+Hibernate 6.6 также генерирует `CHECK` для `@Enumerated(STRING)` (`users_role_check ... IN (...)`).
 Новое значение перечисления при `ddl-auto=update` такое ограничение не обновит, поэтому в dev нужно пересоздать схему
 (`docker compose down -v`).
 
