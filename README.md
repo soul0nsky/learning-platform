@@ -246,10 +246,12 @@ mvn verify          # нужен запущенный Docker
 `.github/workflows/ci.yml` на push и pull request в `main` запускает `mvn verify` (Spotless, тесты, порог JaCoCo 90 % строк
 и 75 % ветвлений), публикует отчёт JaCoCo и собранный jar, поднимает стенд через `docker compose` и проверяет `/actuator/health` и `/api/courses`.
 
-`.github/workflows/release.yml` выпускает версию: тег `vX.Y.Z`, совпадающий с версией в `pom.xml`, запускает `mvn verify`
-и публикует jar в [Releases](https://github.com/soul0nsky/learning-platform/releases). Готовый jar запускается как в
-разделе «Запуск без Docker», только вместо `mvn spring-boot:run` команда `java -jar learning-platform-1.0.1.jar` из
-папки с `.env`.
+Третий job `release` выпускает версию после каждого зелёного push в `main`. Мажор и минор задаются в `pom.xml`
+(`1.0-SNAPSHOT`), патч растёт сам: job находит последний тег `v1.0.N`, собирает `learning-platform-1.0.(N+1).jar`
+и публикует его в [Releases](https://github.com/soul0nsky/learning-platform/releases) с тегом `v1.0.(N+1)`.
+Готовый jar запускается как в разделе «Запуск без Docker», только вместо `mvn spring-boot:run` команда
+`java -jar learning-platform-<версия>.jar` из папки с `.env`.
+
 `Dockerfile` двухэтапный: Maven-сборка, затем JRE 17 и непривилегированный пользователь. `docker-compose.yml` поднимает
 PostgreSQL с healthcheck и приложение, которое ждёт готовности базы.
 

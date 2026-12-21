@@ -70,3 +70,40 @@ jobs:
       - name: Stop stack
         if: always()
         run: docker compose down -v
+
+  # Мажор и минор задаются в pom.xml (1.0-SNAPSHOT), патч растёт сам: следующий после последнего тега v1.0.N
+  release:
+    needs: [build, docker]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: maven
+      - name: Next version
+        id: version
+        run: |
+          BASE=$(mvn -B -q help:evaluate -Dexpression=project.version -DforceStdout)
+          BASE=${BASE%-SNAPSHOT}
+          LAST=$(git tag -l "v$BASE.*" | sed "s/^v$BASE\.//" | grep -E '^[0-9]+$' | sort -n | tail -1)
+          echo "value=$BASE.$(( ${LAST:--1} + 1 ))" >> "$GITHUB_OUTPUT"
+      # тесты этого коммита уже прошли в job build
+      - name: Build jar
+        run: |
+          mvn -B -ntp versions:set -DnewVersion=${{ steps.version.outputs.value }} -DgenerateBackupPoms=false
+          mvn -B -ntp -DskipTests package
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.value }}
+        run: |
+          gh release create "v$VERSION" "target/learning-platform-$VERSION.jar" \
+            --target "$GITHUB_SHA" --title "v$VERSION" --generate-notes

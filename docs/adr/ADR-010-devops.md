@@ -13,8 +13,9 @@ CI/CD, Dockerfile и docker-compose, автоматический запуск �
   JaCoCo check), артефакты с отчётом JaCoCo и jar; второй job собирает образ, поднимает `docker compose` с
   `.env` из примера и своим `JWT_SECRET` и проверяет `/actuator/health` и `GET /api/courses`.
 - Проверка кода: Spotless (`check` в CI).
-- `.github/workflows/release.yml` на тег `vX.Y.Z`: сверяет тег с версией в `pom.xml`, запускает `mvn -B verify` и
-  публикует jar в GitHub Releases. Версия проекта 1.0.1, тег `v1.0.1`.
+- Job `release` в том же workflow после зелёных `build` и `docker` на push в `main` выпускает версию: мажор и минор
+  берёт из `pom.xml` (`1.0-SNAPSHOT`), патч увеличивает на 1 от последнего тега `v1.0.N`, публикует jar в GitHub
+  Releases и ставит тег. Новый минор или мажор задаётся правкой `pom.xml`, патч тогда начинается с 0.
 
 ## Отклонённые варианты
 | Вариант | Почему нет |
