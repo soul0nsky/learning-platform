@@ -9,7 +9,7 @@ COPY pom.xml .
 RUN mvn -B -ntp dependency:go-offline
 
 COPY src ./src
-# Тесты в образе не гоняем (нужен Docker для Testcontainers) - их выполняет CI
+# Тесты в образе не запускаются, потому что Testcontainers нужен Docker; их выполняет CI
 RUN mvn -B -ntp -DskipTests package
 
 # ---- рантайм ----

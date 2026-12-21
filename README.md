@@ -100,8 +100,8 @@ login() { curl -s -X POST $BASE/api/auth/login -H "$J" -d "{\"email\":\"$1\",\"p
 
 # 1. Регистрация студента (роль STUDENT), вход студента и преподавателя курса
 ME=$(curl -s -X POST $BASE/api/auth/register -H "$J" \
-  -d '{"name":"Анна Смирнова","email":"anna@example.com","password":"secret123"}' | sed -E 's/^\{"id":([0-9]+).*/\1/')
-S=$(login anna@example.com secret123); T=$(login teacher@demo.local demo12345)
+  -d '{"name":"Мария Орлова","email":"maria@example.com","password":"secret123"}' | sed -E 's/^\{"id":([0-9]+).*/\1/')
+S=$(login maria@example.com secret123); T=$(login teacher@demo.local demo12345)
 
 # 2. Каталог с фильтром и структура курса, без токена
 curl -s "$BASE/api/courses?tag=hibernate&size=5"
@@ -113,7 +113,7 @@ curl -s -X POST $BASE/api/courses/1/enrollments -H "Authorization: Bearer $S"
 # 4. Задания урока и решение: 201; повтор: 409 ALREADY_SUBMITTED
 curl -s $BASE/api/lessons/4/assignments -H "Authorization: Bearer $S"
 SUB=$(curl -s -X POST $BASE/api/assignments/4/submissions -H "Authorization: Bearer $S" -H "$J" \
-  -d '{"content":"https://github.com/anna/hibernate-hw"}' | sed -E 's/^\{"id":([0-9]+).*/\1/')
+  -d '{"content":"https://github.com/maria/hibernate-hw"}' | sed -E 's/^\{"id":([0-9]+).*/\1/')
 
 # 5. Преподаватель: решения задания и оценка: 200; оценка выше максимума: 400 SCORE_OUT_OF_RANGE
 curl -s $BASE/api/assignments/4/submissions -H "Authorization: Bearer $T"
