@@ -235,7 +235,7 @@ curl -s "$BASE/api/analytics/courses/1/top-students?limit=5" -H "Authorization: 
 Дубли ловятся дважды: сервис проверяет заранее и отвечает понятным кодом, а при гонке двух запросов срабатывает
 уникальное ограничение БД, и его имя переводится в тот же код.
 
-## Тестирование и CI
+## Тестирование, CI и CD
 
 ```bash
 mvn verify          # нужен запущенный Docker
@@ -244,7 +244,12 @@ mvn verify          # нужен запущенный Docker
 Результаты прогона, что покрыто и как устроены тесты: [docs/testing.md](docs/testing.md).
 
 `.github/workflows/ci.yml` на push и pull request в `main` запускает `mvn verify` (Spotless, тесты, порог JaCoCo 90 % строк
-и 75 % ветвлений), публикует отчёт JaCoCo, поднимает стенд через `docker compose` и проверяет `/actuator/health` и `/api/courses`.
+и 75 % ветвлений), публикует отчёт JaCoCo и собранный jar, поднимает стенд через `docker compose` и проверяет `/actuator/health` и `/api/courses`.
+
+`.github/workflows/release.yml` выпускает версию: тег `vX.Y.Z`, совпадающий с версией в `pom.xml`, запускает `mvn verify`
+и публикует jar в [Releases](https://github.com/soul0nsky/learning-platform/releases). Готовый jar запускается как в
+разделе «Запуск без Docker», только вместо `mvn spring-boot:run` команда `java -jar learning-platform-1.0.1.jar` из
+папки с `.env`.
 `Dockerfile` двухэтапный: Maven-сборка, затем JRE 17 и непривилегированный пользователь. `docker-compose.yml` поднимает
 PostgreSQL с healthcheck и приложение, которое ждёт готовности базы.
 

@@ -34,6 +34,11 @@ jobs:
           name: jacoco-report
           path: target/site/jacoco
           if-no-files-found: warn
+      - name: Upload jar
+        uses: actions/upload-artifact@v4
+        with:
+          name: learning-platform-jar
+          path: target/learning-platform-*.jar
       - name: Upload test reports
         if: failure()
         uses: actions/upload-artifact@v4
