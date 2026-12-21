@@ -184,7 +184,7 @@ class AuthControllerIT extends AbstractIntegrationTest {
   }
 
   @Test
-  @DisplayName("регистрация с паролем длиннее 72 байт в UTF-8 возвращает 400, а не 500")
+  @DisplayName("регистрация с паролем длиннее 72 байт в UTF-8 возвращает 400")
   void register_passwordOver72Bytes_returns400() throws Exception {
     String body =
         "{\"name\":\"Анна\",\"email\":\"long@example.com\",\"password\":\""
@@ -197,7 +197,7 @@ class AuthControllerIT extends AbstractIntegrationTest {
   }
 
   @Test
-  @DisplayName("логин формой вместо JSON возвращает 415 UNSUPPORTED_MEDIA_TYPE, а не 500")
+  @DisplayName("логин формой вместо JSON возвращает 415 UNSUPPORTED_MEDIA_TYPE")
   void login_formBody_returns415() throws Exception {
     mockMvc
         .perform(

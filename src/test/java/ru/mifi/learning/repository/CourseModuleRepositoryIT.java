@@ -79,7 +79,7 @@ class CourseModuleRepositoryIT implements PostgresContainer {
   }
 
   @Test
-  @DisplayName("снятие теста с модуля удаляет его как «осиротевший», модуль остаётся")
+  @DisplayName("снятие теста с модуля удаляет тест через orphanRemoval, модуль остаётся")
   void setQuizNull_orphanRemoval_deletesQuizOnly() {
     // arrange
     CourseModule module = fixtures.moduleWithQuiz();
@@ -110,7 +110,7 @@ class CourseModuleRepositoryIT implements PostgresContainer {
   }
 
   @Test
-  @DisplayName("вопросы и варианты возвращаются по position, а не по порядку вставки")
+  @DisplayName("вопросы и варианты возвращаются по position независимо от порядка вставки")
   void findWithQuestions_orderedByPosition() {
     // arrange
     Quiz quiz = new Quiz("Ordered");

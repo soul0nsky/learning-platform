@@ -328,7 +328,7 @@ class UserControllerIT extends AbstractIntegrationTest {
   }
 
   @Test
-  @DisplayName("пустой или пробельный e-mail в PATCH возвращает 400, а не 500")
+  @DisplayName("пустой или пробельный e-mail в PATCH возвращает 400")
   void update_blankEmail_returns400() throws Exception {
     for (String email : new String[] {"", "   "}) {
       mockMvc

@@ -54,8 +54,8 @@ class SchemaIT implements PostgresContainer {
           "uk_course_review_student_course",
           "uk_lesson_progress_enrollment_lesson",
           "uk_certificates_code",
-          // колонку внешнего ключа @OneToOne Hibernate помечает UNIQUE сам; именованный
-          // @UniqueConstraint на той же колонке он отбрасывает, и имя даёт PostgreSQL
+          // Колонку внешнего ключа @OneToOne Hibernate помечает UNIQUE сам; именованный
+          // @UniqueConstraint на той же колонке он отбрасывает, и имя даёт PostgreSQL.
           "modules_quiz_id_key",
           "certificates_enrollment_id_key");
 

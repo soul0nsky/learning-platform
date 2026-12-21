@@ -78,7 +78,7 @@ class GlobalExceptionHandlerTest {
   }
 
   @Test
-  @DisplayName("тело не в JSON возвращает 415 UNSUPPORTED_MEDIA_TYPE, а не 500")
+  @DisplayName("тело не в JSON возвращает 415 UNSUPPORTED_MEDIA_TYPE")
   void nonJsonBody_returns415() throws Exception {
     // act + assert
     mockMvc
@@ -88,7 +88,7 @@ class GlobalExceptionHandlerTest {
   }
 
   @Test
-  @DisplayName("клиент не принимает JSON: 406 без тела, а не 500")
+  @DisplayName("клиент не принимает JSON: 406 без тела")
   void notAcceptable_returns406() throws Exception {
     // act + assert
     mockMvc
@@ -97,7 +97,7 @@ class GlobalExceptionHandlerTest {
   }
 
   @Test
-  @DisplayName("ошибка данных из БД (SQLSTATE класса 22) возвращает 400 INVALID_DATA, а не 409")
+  @DisplayName("ошибка данных из БД (SQLSTATE класса 22) возвращает 400 INVALID_DATA")
   void dataException_returns400() throws Exception {
     // act + assert
     mockMvc

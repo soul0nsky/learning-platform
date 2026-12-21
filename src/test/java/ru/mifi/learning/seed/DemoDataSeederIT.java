@@ -78,7 +78,7 @@ class DemoDataSeederIT extends AbstractIntegrationTest {
         .get()
         .extracting(e -> e.getStatus())
         .isEqualTo(EnrollmentStatus.COMPLETED);
-    // уведомления создал слушатель событий: сидер шёл через сервисы, как API
+    // Уведомления создал слушатель событий, потому что сидер работает через сервисы, как API.
     assertThat(
             jdbcTemplate.queryForList(
                 "select type from notifications where user_id = ?", String.class, student1.getId()))

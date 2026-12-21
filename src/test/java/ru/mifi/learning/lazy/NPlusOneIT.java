@@ -46,7 +46,7 @@ class NPlusOneIT extends AbstractIntegrationTest {
     statistics().clear();
 
     // act
-    // размер страницы равен числу курсов: иначе Spring Data пропускает count как лишний
+    // Размер страницы равен числу курсов, иначе Spring Data пропустит count как лишний.
     Page<Course> page =
         courseRepository.findAll(Specification.unrestricted(), PageRequest.of(0, COURSES));
     List<String> emails = page.map(course -> course.getTeacher().getEmail()).getContent();
@@ -64,8 +64,7 @@ class NPlusOneIT extends AbstractIntegrationTest {
     statistics().clear();
 
     // act
-    // Показательный антипример: teacher объявлен LAZY, поэтому каждый getTeacher().getEmail() идёт
-    // в базу.
+    // Антипример: teacher объявлен LAZY, и каждый getTeacher().getEmail() идёт в базу.
     List<String> emails =
         new TransactionTemplate(transactionManager)
             .execute(

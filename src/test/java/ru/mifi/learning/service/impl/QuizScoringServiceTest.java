@@ -11,7 +11,7 @@ import ru.mifi.learning.entity.QuestionType;
 import ru.mifi.learning.service.impl.QuizScoringService.Score;
 import ru.mifi.learning.service.impl.QuizScoringService.ScoredQuestion;
 
-/** Чистый unit-тест: без Spring и без базы. */
+/** Unit-тест без Spring и без базы. */
 class QuizScoringServiceTest {
 
   private final QuizScoringService scoring = new QuizScoringService();
@@ -115,7 +115,7 @@ class QuizScoringServiceTest {
   }
 
   @Test
-  @DisplayName("баллы разного веса: процент считается от суммы баллов, а не от числа вопросов")
+  @DisplayName("баллы разного веса: процент считается от суммы баллов вопросов")
   void score_questionsWithDifferentPoints_weightsByPoints() {
     // arrange
     List<ScoredQuestion> questions = List.of(single(1, 1, 11), single(2, 3, 21));
@@ -130,7 +130,7 @@ class QuizScoringServiceTest {
   }
 
   @Test
-  @DisplayName("процент округляется вниз: 2 из 3 даёт 66, а не 67")
+  @DisplayName("процент округляется вниз: 2 из 3 даёт 66")
   void score_fraction_roundsPercentDown() {
     // arrange
     List<ScoredQuestion> questions = List.of(single(1, 1, 11), single(2, 1, 21), single(3, 1, 31));
